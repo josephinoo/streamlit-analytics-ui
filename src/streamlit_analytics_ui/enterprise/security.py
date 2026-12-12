@@ -17,6 +17,23 @@ _PII_PATTERNS: dict[str, re.Pattern[str]] = {
     "ssn_like": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
 }
 
+_SENSITIVE_COLUMN_NAMES: frozenset[str] = frozenset(
+    {
+        "full_name",
+        "first_name",
+        "last_name",
+        "address",
+        "phone",
+        "phone_number",
+        "dni",
+        "passport",
+        "tax_id",
+        "account_number",
+        "birth_date",
+        "dob",
+    }
+)
+
 
 @dataclass(frozen=True)
 class AccessPolicy:
@@ -46,6 +63,8 @@ def detect_pii_columns(data: Any, sample_size: int = 200) -> dict[str, list[str]
             for pii_type, pat in _PII_PATTERNS.items()
             if any(pat.search(v) for v in vals)
         ]
+        if col.name.strip().lower() in _SENSITIVE_COLUMN_NAMES:
+            matched.append("sensitive_column_name")
         if matched:
             findings[col.name] = matched
     return findings

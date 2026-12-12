@@ -8,7 +8,7 @@ def test_smart_filter_with_presets_and_url_sync_pandas_and_polars() -> None:
 import polars as pl
 import streamlit_analytics_ui as sau
 
-df_pd = sau.load_sample_data(n_rows=100)
+df_pd = sau.load_sample_data(n_rows=100, backend="pandas")
 out_pd = sau.smart_filter(
     df_pd,
     columns=["country", "category", "revenue"],
@@ -18,7 +18,7 @@ out_pd = sau.smart_filter(
 )
 assert type(out_pd).__name__ == "DataFrame"
 
-df_pl = pl.from_pandas(df_pd)
+df_pl = sau.load_sample_data(n_rows=100, backend="polars")
 out_pl = sau.smart_filter(
     df_pl,
     columns=["country", "category", "revenue"],

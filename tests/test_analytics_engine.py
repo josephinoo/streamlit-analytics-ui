@@ -2,7 +2,6 @@
 
 import numpy as np
 import pandas as pd
-import polars as pl
 
 from streamlit_analytics_ui.analytics.ai import (
     CHAT_TOOL_SCHEMAS,
@@ -31,8 +30,8 @@ from streamlit_analytics_ui.datasets.sample import load_sample_data
 
 
 def test_metrics_summary_pandas_and_polars() -> None:
-    pdf = load_sample_data(n_rows=200)
-    pldf = pl.from_pandas(pdf)
+    pdf = load_sample_data(n_rows=200, backend="pandas")
+    pldf = load_sample_data(n_rows=200, backend="polars")
 
     s_pd = compute_metric_summary(pdf, "revenue", agg="sum", comparison="previous_period", target=1000.0)
     s_pl = compute_metric_summary(pldf, "revenue", agg="sum", comparison="previous_period", target=1000.0)
@@ -87,7 +86,7 @@ def test_anomaly_detection_methods() -> None:
 
 def test_drift_ml_and_ai_insights() -> None:
     df = load_sample_data(n_rows=300)
-    drift = detect_distribution_drift(df.iloc[:150], df.iloc[150:], columns=["revenue"])
+    drift = detect_distribution_drift(df[:150], df[150:], columns=["revenue"])
     assert len(drift) == 1
 
     fi = compute_feature_importance(df, target="revenue")

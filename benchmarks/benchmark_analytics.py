@@ -15,7 +15,7 @@ from streamlit_analytics_ui.datasets.sample import load_sample_data
 
 def run_benchmark(n_rows: int) -> None:
     t0 = time.perf_counter()
-    pdf = load_sample_data(n_rows=n_rows)
+    pdf = load_sample_data(n_rows=n_rows, backend="pandas")
     pldf = pl.from_pandas(pdf)
     gen_time = time.perf_counter() - t0
 

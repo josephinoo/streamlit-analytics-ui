@@ -22,7 +22,7 @@ components/ -> Native Streamlit + Plotly UI components consuming analytics/ and 
 
 **Rules for extending the library:**
 - Never import `streamlit` inside `analytics/` or `adapters/`.
-- Every analytical function and UI component must accept both `pandas.DataFrame` and `polars.DataFrame`.
+- Every analytical function and UI component must accept both `polars.DataFrame` (primary/default for lower memory & CPU usage) and `pandas.DataFrame`.
 - `smart_filter()` must return the same DataFrame type the caller passed in.
 - Keep `polars`, `scikit-learn`, and `pandera` optional (lazy imports with clear `ImportError` messages).
 

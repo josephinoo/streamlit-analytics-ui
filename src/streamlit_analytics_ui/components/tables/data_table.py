@@ -10,6 +10,7 @@ import streamlit as st
 from streamlit_analytics_ui.adapters.dataframe import (
     get_column_names,
     row_count,
+    sample_dataframe,
     to_pandas,
 )
 from streamlit_analytics_ui.enterprise.audit import AuditEvent, AuditLogger
@@ -28,6 +29,7 @@ def data_table(
     audit_logger: AuditLogger | None = None,
     classification: str | None = None,
     export_format: ExportFormat = "csv",
+    max_rows: int = 50_000,
     key_prefix: str = "sau_table",
 ) -> None:
     """Render an interactive table with search, column visibility, RBAC, audit, and export."""
@@ -58,6 +60,10 @@ def data_table(
     if not visible_cols:
         render_empty_state("Select at least one column to display.")
         return
+
+    data, was_sampled = sample_dataframe(data, max_rows=max_rows)
+    if was_sampled:
+        st.caption(f"Showing a deterministic sample of {max_rows:,} rows (from {total:,} total) for responsiveness.")
 
     pdf = to_pandas(data, visible_cols)
     if search.strip():

@@ -18,6 +18,7 @@ from streamlit_analytics_ui.components.visualization.distribution import (
     distribution_explorer,
     time_series_explorer,
 )
+from streamlit_analytics_ui.enterprise.audit import AuditEvent, AuditLogger
 
 ComponentToolFn = Callable[..., None]
 
@@ -88,6 +89,8 @@ def ask_ai(
     provider: ChatProvider | None = None,
     mask_pii_for_provider: bool = True,
     extra_tools: dict[str, ComponentToolFn] | None = None,
+    audit_logger: AuditLogger | None = None,
+    actor: str = "anonymous",
     key_prefix: str = "sau_ai",
 ) -> None:
     """Render an interactive data chat that can execute live UI component tools."""
@@ -111,6 +114,10 @@ def ask_ai(
     with st.container(horizontal=True):
         for idx, sugg in enumerate(default_suggestions):
             if st.button(sugg, key=f"{key_prefix}_sugg_{idx}"):
+                if audit_logger is not None:
+                    audit_logger.log(
+                        AuditEvent(action="ask_ai", actor=actor, resource=title, details={"question": sugg})
+                    )
                 st.session_state[history_key].append({"role": "user", "content": sugg})
                 resp = plan_data_response(
                     data,
@@ -137,6 +144,10 @@ def ask_ai(
 
     prompt = st.chat_input("Ask a question about your data...", key=f"{key_prefix}_input")
     if prompt:
+        if audit_logger is not None:
+            audit_logger.log(
+                AuditEvent(action="ask_ai", actor=actor, resource=title, details={"question": prompt})
+            )
         st.session_state[history_key].append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)

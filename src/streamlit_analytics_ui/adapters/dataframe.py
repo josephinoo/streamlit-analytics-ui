@@ -24,15 +24,15 @@ class ColumnSchema:
 
 
 def detect_backend(data: Any) -> BackendType:
-    """Detect whether `data` is a Pandas or Polars DataFrame without requiring Polars."""
-    if isinstance(data, pd.DataFrame):
-        return "pandas"
+    """Detect whether `data` is a Polars or Pandas DataFrame (Polars-first)."""
     cls_module = getattr(type(data), "__module__", "")
     cls_name = getattr(type(data), "__name__", "")
     if cls_module.startswith("polars") and cls_name == "DataFrame":
         return "polars"
+    if isinstance(data, pd.DataFrame):
+        return "pandas"
     raise UnsupportedDataFrameError(
-        f"Expected a pandas.DataFrame or polars.DataFrame, got {type(data).__name__}."
+        f"Expected a polars.DataFrame or pandas.DataFrame, got {type(data).__name__}."
     )
 
 

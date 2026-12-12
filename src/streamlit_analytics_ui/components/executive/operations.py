@@ -9,6 +9,7 @@ import streamlit as st
 from streamlit_analytics_ui.adapters.dataframe import (
     get_columns_by_kind,
     row_count,
+    sample_dataframe,
     to_pandas,
 )
 from streamlit_analytics_ui.themes.design_system import render_empty_state
@@ -21,6 +22,7 @@ def pivot_explorer(
     values: str | None = None,
     agg: str = "sum",
     title: str = "Pivot Table Explorer",
+    max_rows: int = 100_000,
     key_prefix: str = "sau_pivot",
 ) -> None:
     """Render an interactive Row x Column x Metric pivot table with totals and CSV export."""
@@ -59,7 +61,10 @@ def pivot_explorer(
         )
 
     cols_needed = list(dict.fromkeys([row_col, col_col, val_col]))
-    pdf = to_pandas(data, cols_needed).dropna()
+    sampled, was_sampled = sample_dataframe(data, max_rows=max_rows)
+    if was_sampled:
+        st.caption(f"Pivot computed on a deterministic sample of {max_rows:,} rows.")
+    pdf = to_pandas(sampled, cols_needed).dropna()
     if pdf.empty:
         render_empty_state("No non-null rows available for pivot.")
         return

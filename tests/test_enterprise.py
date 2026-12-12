@@ -82,3 +82,13 @@ def test_ask_ai_masks_pii_before_external_provider() -> None:
     assert len(seen) == 1
     assert "secret@bank.com" not in seen[0]
     assert "***@bank.com" in seen[0]
+
+
+def test_sensitive_column_name_pii_detection() -> None:
+    df = pd.DataFrame({"full_name": ["Ana Perez"], "dni": ["12345678A"], "country": ["Spain"]})
+    findings = sau.detect_pii_columns(df)
+    assert "full_name" in findings
+    assert "dni" in findings
+    assert "country" not in findings
+    masked = sau.mask_pii(df)
+    assert masked["full_name"].iloc[0] != "Ana Perez"

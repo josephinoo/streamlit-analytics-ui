@@ -29,7 +29,7 @@ cohort_df = pd.DataFrame({
 sau.cohort_heatmap(cohort_df, cohort_col="cohort", period_col="period", value_col="retention")
 
 sau.pareto_explorer(df, category="country", value="revenue")
-sau.geo_explorer(pl.from_pandas(df), location_col="country", value_col="revenue")
+sau.geo_explorer(df, location_col="country", value_col="revenue")
 sau.pivot_explorer(df, rows="country", columns="category", values="revenue", agg="sum")
 sau.alert_banner([
     {"label": "NPL Ratio", "value": 1.8, "warn": 2.5, "critical": 4.0, "direction": "above"},

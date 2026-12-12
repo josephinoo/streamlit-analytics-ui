@@ -14,8 +14,8 @@ st.set_page_config(
 
 df = sau.load_sample_data(n_rows=2_500, seed=99)
 mid = len(df) // 2
-baseline_df = df.iloc[:mid]
-current_df = df.iloc[mid:]
+baseline_df = df[:mid]
+current_df = df[mid:]
 
 with sau.analytics_dashboard("MLOps & Data Quality Monitor", theme="cairn_lab"):
     tabs = st.tabs(["Data Quality & Drift", "Feature Importance", "Classification Eval"])

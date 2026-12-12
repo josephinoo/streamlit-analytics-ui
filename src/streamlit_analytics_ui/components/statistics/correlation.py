@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 import plotly.express as px
 import streamlit as st
@@ -14,6 +14,11 @@ from streamlit_analytics_ui.analytics.statistics import (
     top_correlated_pairs,
 )
 from streamlit_analytics_ui.themes.design_system import apply_plotly_theme, render_empty_state
+
+
+@st.cache_data(show_spinner=False)
+def _cached_corr(data: Any, columns: list[str], method: Literal["pearson", "spearman"]) -> Any:
+    return compute_correlation_matrix(data, columns=columns, method=method)
 
 
 def correlation_explorer(
@@ -42,7 +47,7 @@ def correlation_explorer(
         )
         or "pearson"
     )
-    corr = compute_correlation_matrix(data, columns=num_cols, method=method)  # type: ignore[arg-type]
+    corr = _cached_corr(data, columns=num_cols, method=method)  # type: ignore[arg-type]
 
     col_left, col_right = st.columns([1.4, 1.0])
     with col_left:

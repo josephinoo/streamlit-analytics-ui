@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from typing import Any, Literal
+
 import numpy as np
 import pandas as pd
 
 
-def load_sample_data(n_rows: int = 5_000, seed: int = 42) -> pd.DataFrame:
-    """Generate a realistic e-commerce analytics dataset.
+def load_sample_data(
+    n_rows: int = 5_000,
+    seed: int = 42,
+    backend: Literal["polars", "pandas"] = "polars",
+) -> Any:
+    """Generate a realistic e-commerce analytics dataset (Polars by default).
 
     Includes dates, countries, categories, revenue, profit, orders, customers,
     controlled missing values, and a few injected anomalies.
@@ -61,4 +67,9 @@ def load_sample_data(n_rows: int = 5_000, seed: int = 42) -> pd.DataFrame:
         null_profit = rng.random(n_rows) < 0.01
         df.loc[null_profit, "profit"] = np.nan
 
-    return df
+    if backend == "pandas":
+        return df
+
+    import polars as pl
+
+    return pl.from_pandas(df)

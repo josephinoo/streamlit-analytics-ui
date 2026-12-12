@@ -13,9 +13,14 @@ from streamlit_analytics_ui.analytics.profiling import (
 from streamlit_analytics_ui.themes.design_system import render_empty_state
 
 
+@st.cache_data(show_spinner=False)
+def _cached_profile(data: Any) -> Any:
+    return profile_dataset(data)
+
+
 def data_profile(data: Any, title: str = "Data Profile") -> None:
     """Render an interactive dataset overview and per-column profiling table."""
-    overview, profiles = profile_dataset(data)
+    overview, profiles = _cached_profile(data)
     st.subheader(title)
 
     if overview.rows == 0:
