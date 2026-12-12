@@ -67,3 +67,18 @@ def test_banking_compliance_example_renders() -> None:
     at = AppTest.from_file(str(app_path), default_timeout=30)
     at.run()
     assert not at.exception
+
+
+def test_ask_ai_masks_pii_before_external_provider() -> None:
+    df = pd.DataFrame({"email": ["secret@bank.com"], "amount": [500.0]})
+    seen: list[str] = []
+
+    class MockProvider:
+        def answer(self, data: pd.DataFrame, question: str, history: list[dict[str, str]]) -> str:
+            seen.append(str(data["email"].iloc[0]))
+            return "ok"
+
+    sau.answer_data_question(df, "Summarize", provider=MockProvider())
+    assert len(seen) == 1
+    assert "secret@bank.com" not in seen[0]
+    assert "***@bank.com" in seen[0]

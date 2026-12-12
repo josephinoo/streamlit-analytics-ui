@@ -145,10 +145,16 @@ def answer_data_question(
     question: str,
     history: list[dict[str, str]] | None = None,
     provider: ChatProvider | None = None,
+    mask_pii_for_provider: bool = True,
 ) -> str:
     """Answer a question about `data` locally (or via a custom `ChatProvider`)."""
     if provider is not None:
-        return provider.answer(data, question, history or [])
+        safe_data = data
+        if mask_pii_for_provider:
+            from streamlit_analytics_ui.enterprise.security import mask_pii
+
+            safe_data = mask_pii(data)
+        return provider.answer(safe_data, question, history or [])
 
     if row_count(data) == 0:
         return "The dataset is currently empty (0 rows), so there is nothing to analyze."
@@ -231,13 +237,20 @@ def plan_data_response(
     question: str,
     history: list[dict[str, Any]] | None = None,
     provider: ChatProvider | None = None,
+    mask_pii_for_provider: bool = True,
 ) -> ChatResponse:
     """Return both a text answer and component-rendering ToolCalls for `ask_ai`."""
     str_history = [
         {"role": str(m.get("role", "user")), "content": str(m.get("content", ""))}
         for m in (history or [])
     ]
-    text = answer_data_question(data, question, history=str_history, provider=provider)
+    text = answer_data_question(
+        data,
+        question,
+        history=str_history,
+        provider=provider,
+        mask_pii_for_provider=mask_pii_for_provider,
+    )
     if row_count(data) == 0:
         return ChatResponse(text=text, tool_calls=[])
 

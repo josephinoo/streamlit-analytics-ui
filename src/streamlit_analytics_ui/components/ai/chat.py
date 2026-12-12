@@ -86,6 +86,7 @@ def ask_ai(
     title: str = "Ask AI",
     suggestions: list[str] | None = None,
     provider: ChatProvider | None = None,
+    mask_pii_for_provider: bool = True,
     extra_tools: dict[str, ComponentToolFn] | None = None,
     key_prefix: str = "sau_ai",
 ) -> None:
@@ -112,7 +113,11 @@ def ask_ai(
             if st.button(sugg, key=f"{key_prefix}_sugg_{idx}"):
                 st.session_state[history_key].append({"role": "user", "content": sugg})
                 resp = plan_data_response(
-                    data, sugg, history=st.session_state[history_key], provider=provider
+                    data,
+                    sugg,
+                    history=st.session_state[history_key],
+                    provider=provider,
+                    mask_pii_for_provider=mask_pii_for_provider,
                 )
                 st.session_state[history_key].append(
                     {
@@ -136,7 +141,11 @@ def ask_ai(
         with st.chat_message("user"):
             st.markdown(prompt)
         resp = plan_data_response(
-            data, prompt, history=st.session_state[history_key], provider=provider
+            data,
+            prompt,
+            history=st.session_state[history_key],
+            provider=provider,
+            mask_pii_for_provider=mask_pii_for_provider,
         )
         tc_dicts = [{"name": tc.name, "arguments": tc.arguments} for tc in resp.tool_calls]
         st.session_state[history_key].append(
