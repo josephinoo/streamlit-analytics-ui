@@ -28,6 +28,21 @@ pip install "streamlit-analytics-ui[polars,ml,quality]"
 
 ## Quickstart
 
+Create a virtual environment and install in editable mode:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Or with `uv`:
+
+```bash
+uv venv
+uv pip install -e ".[dev]"
+```
+
 ```python
 import streamlit as st
 import streamlit_analytics_ui as sau
