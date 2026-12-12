@@ -4,7 +4,12 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from streamlit_analytics_ui.analytics.ai import generate_insights
+from streamlit_analytics_ui.analytics.ai import (
+    CHAT_TOOL_SCHEMAS,
+    answer_data_question,
+    generate_insights,
+    plan_data_response,
+)
 from streamlit_analytics_ui.analytics.anomalies import detect_anomalies
 from streamlit_analytics_ui.analytics.metrics import compute_metric_summary
 from streamlit_analytics_ui.analytics.ml import (
@@ -95,3 +100,16 @@ def test_drift_ml_and_ai_insights() -> None:
 
     insights = generate_insights(df)
     assert len(insights) >= 1
+
+    assert "rows" in answer_data_question(df, "Summarize this dataset")
+    assert "Data Quality Score" in answer_data_question(df, "Check data quality")
+    assert "Top Correlated Pairs" in answer_data_question(df, "Show correlations")
+    assert "anomalies" in answer_data_question(df, "Detect anomalies in revenue")
+    assert "revenue" in answer_data_question(df, "Total revenue by country")
+
+    assert len(CHAT_TOOL_SCHEMAS) == 8
+    assert plan_data_response(df, "Show distribution of revenue").tool_calls[0].name == "render_distribution"
+    assert plan_data_response(df, "Show correlations").tool_calls[0].name == "render_correlation"
+    assert plan_data_response(df, "Detect anomalies in revenue").tool_calls[0].name == "render_anomalies"
+    assert plan_data_response(df, "Check data quality").tool_calls[0].name == "render_data_quality"
+    assert plan_data_response(df, "Show revenue trend over time").tool_calls[0].name == "render_time_series"
