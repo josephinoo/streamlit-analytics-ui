@@ -1,10 +1,17 @@
 """Public API for streamlit-analytics-ui."""
 
 from streamlit_analytics_ui.analytics.ai import (
+    CHAT_TOOL_SCHEMAS,
+    ChatProvider,
+    ChatResponse,
     InsightProvider,
     RuleBasedInsightProvider,
+    ToolCall,
+    answer_data_question,
     generate_insights,
+    plan_data_response,
 )
+from streamlit_analytics_ui.components.ai.chat import ask_ai
 from streamlit_analytics_ui.components.anomalies.explorer import anomaly_explorer
 from streamlit_analytics_ui.components.filters.smart_filter import smart_filter
 from streamlit_analytics_ui.components.layout import analytics_dashboard
@@ -46,9 +53,16 @@ __all__ = [
     "EmptyDataError",
     "InvalidColumnError",
     "UnsupportedDataFrameError",
+    "CHAT_TOOL_SCHEMAS",
+    "ChatProvider",
+    "ChatResponse",
     "InsightProvider",
     "RuleBasedInsightProvider",
+    "ToolCall",
+    "answer_data_question",
+    "ask_ai",
     "generate_insights",
+    "plan_data_response",
     "load_sample_data",
     "analytics_dashboard",
     "kpi_card",
