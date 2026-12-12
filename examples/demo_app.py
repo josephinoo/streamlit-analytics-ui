@@ -53,4 +53,5 @@ with sau.analytics_dashboard("streamlit-analytics-ui — Demo"):
         st.subheader("Automated Local Insights")
         for insight in sau.generate_insights(filtered_df):
             st.write(f"- {insight}")
+        sau.ask_ai(filtered_df)
         sau.data_table(filtered_df)
