@@ -19,11 +19,14 @@ from streamlit_analytics_ui.themes.design_system import render_empty_state
 def smart_filter(
     data: Any,
     columns: list[str] | None = None,
+    presets: dict[str, dict[str, Any]] | None = None,
+    sync_url: bool = False,
     key_prefix: str = "sau_filter",
     max_categorical_options: int = 200,
 ) -> Any:
     """Render dynamic schema-based filters and return the filtered DataFrame.
 
+    Supports dependent/cascading clamping, one-click presets, and optional URL query-param sync.
     Preserves the caller's DataFrame type (Pandas or Polars).
     """
     if row_count(data) == 0:
@@ -43,6 +46,15 @@ def smart_filter(
             if st.button("Reset", icon=":material/restart_alt:", key=f"{key_prefix}_reset"):
                 for s in schema:
                     st.session_state.pop(f"{key_prefix}_{s.name}", None)
+                    if sync_url:
+                        st.query_params.pop(f"{key_prefix}_{s.name}", None)
+
+        if presets:
+            with st.container(horizontal=True):
+                for p_idx, (preset_name, preset_values) in enumerate(presets.items()):
+                    if st.button(preset_name, key=f"{key_prefix}_preset_{p_idx}"):
+                        for col_k, col_v in preset_values.items():
+                            st.session_state[f"{key_prefix}_{col_k}"] = col_v
 
         filter_cols = st.columns(min(3, max(1, len(schema))))
         filtered = data
@@ -64,12 +76,31 @@ def smart_filter(
                         )
                     if not unique_vals or len(unique_vals) > max_categorical_options:
                         continue
+
+                    if sync_url and widget_key not in st.session_state:
+                        url_vals = [
+                            v for v in st.query_params.get_all(widget_key) if v in unique_vals
+                        ]
+                        if url_vals:
+                            st.session_state[widget_key] = url_vals
+
+                    if widget_key in st.session_state:
+                        st.session_state[widget_key] = [
+                            v for v in st.session_state[widget_key] if v in unique_vals
+                        ]
+
                     selected = st.multiselect(
                         col_name.replace("_", " ").title(),
                         options=unique_vals,
                         default=[],
                         key=widget_key,
                     )
+                    if sync_url:
+                        if selected:
+                            st.query_params[widget_key] = selected
+                        else:
+                            st.query_params.pop(widget_key, None)
+
                     if selected:
                         if backend == "pandas":
                             filtered = filtered[filtered[col_name].astype(str).isin(selected)]
@@ -92,6 +123,14 @@ def smart_filter(
 
                     if min_v >= max_v:
                         continue
+
+                    if widget_key in st.session_state:
+                        cur_lo, cur_hi = st.session_state[widget_key]
+                        st.session_state[widget_key] = (
+                            max(min_v, min(float(cur_lo), max_v)),
+                            min(max_v, max(float(cur_hi), min_v)),
+                        )
+
                     sel_range = st.slider(
                         col_name.replace("_", " ").title(),
                         min_value=min_v,
