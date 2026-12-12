@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import pandas as pd
 import streamlit as st
 
 from streamlit_analytics_ui.adapters.dataframe import (
@@ -18,6 +19,8 @@ def data_table(
     data: Any,
     title: str = "Data Explorer",
     page_size: int = 25,
+    progress_columns: list[str] | None = None,
+    enable_row_detail: bool = False,
     key_prefix: str = "sau_table",
 ) -> None:
     """Render an interactive table with search, column visibility, pagination, and CSV export."""
@@ -30,7 +33,9 @@ def data_table(
     all_cols = get_column_names(data)
     c1, c2 = st.columns([2, 2])
     with c1:
-        search = st.text_input("Search", value="", placeholder="Filter rows...", key=f"{key_prefix}_search")
+        search = st.text_input(
+            "Search", value="", placeholder="Filter rows...", key=f"{key_prefix}_search"
+        )
     with c2:
         visible_cols = st.multiselect(
             "Columns",
@@ -65,8 +70,43 @@ def data_table(
     )
     start = (int(page) - 1) * page_size
     end = min(start + page_size, filtered_total)
+    page_df = pdf.iloc[start:end]
 
-    st.dataframe(pdf.iloc[start:end], use_container_width=True, hide_index=True)
+    col_config: dict[str, Any] = {}
+    if progress_columns:
+        for pcol in progress_columns:
+            if pcol in page_df.columns:
+                s_num = pd.to_numeric(page_df[pcol], errors="coerce").dropna()
+                max_val = float(s_num.max()) if not s_num.empty and float(s_num.max()) > 0 else 100.0
+                col_config[pcol] = st.column_config.ProgressColumn(
+                    pcol.replace("_", " ").title(),
+                    min_value=0.0,
+                    max_value=max_val,
+                )
+
+    if enable_row_detail:
+        event = st.dataframe(
+            page_df,
+            use_container_width=True,
+            hide_index=True,
+            column_config=col_config or None,
+            on_select="rerun",
+            selection_mode="single-row",
+            key=f"{key_prefix}_df",
+        )
+        selected_rows = getattr(getattr(event, "selection", None), "rows", [])
+        if selected_rows:
+            row_idx = selected_rows[0]
+            if 0 <= row_idx < len(page_df):
+                with st.expander("Selected Row Details", expanded=True):
+                    st.json(page_df.iloc[row_idx].to_dict())
+    else:
+        st.dataframe(
+            page_df,
+            use_container_width=True,
+            hide_index=True,
+            column_config=col_config or None,
+        )
 
     foot_l, foot_r = st.columns([3, 1])
     with foot_l:

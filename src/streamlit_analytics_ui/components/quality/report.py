@@ -1,12 +1,21 @@
-"""Data quality report component."""
+"""Data quality and distribution drift report components."""
 
 from __future__ import annotations
 
 from typing import Any
 
+import plotly.express as px
 import streamlit as st
 
-from streamlit_analytics_ui.analytics.quality import evaluate_data_quality
+from streamlit_analytics_ui.analytics.quality import (
+    detect_distribution_drift,
+    evaluate_data_quality,
+)
+from streamlit_analytics_ui.themes.design_system import (
+    PALETTE,
+    apply_plotly_theme,
+    render_empty_state,
+)
 
 
 def data_quality_report(data: Any, title: str = "Data Quality Report") -> None:
@@ -27,3 +36,28 @@ def data_quality_report(data: Any, title: str = "Data Quality Report") -> None:
             st.warning(issue)
     else:
         st.success("No data quality issues detected.")
+
+
+def drift_explorer(
+    reference: Any,
+    current: Any,
+    columns: list[str] | None = None,
+    title: str = "Distribution Drift Explorer",
+) -> None:
+    """Render 2-sample KS distribution drift chart and table between reference and current data."""
+    st.subheader(title)
+    drift_df = detect_distribution_drift(reference, current, columns=columns)
+    if drift_df.empty:
+        render_empty_state("No numeric columns with sufficient observations for drift analysis.")
+        return
+
+    fig = px.bar(
+        drift_df,
+        x="column",
+        y="ks_statistic",
+        color="drift_detected_at_05",
+        color_discrete_map={True: PALETTE["danger"], False: PALETTE["secondary"]},
+    )
+    apply_plotly_theme(fig, title="KS Statistic by Column (p < 0.05 highlighted)")
+    st.plotly_chart(fig, use_container_width=True)
+    st.dataframe(drift_df, use_container_width=True, hide_index=True)

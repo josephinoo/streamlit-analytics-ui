@@ -102,3 +102,82 @@ def evaluate_classification(y_true: Any, y_pred: Any) -> ClassificationSummary:
         confusion_matrix=cm,
         class_distribution=y_t.value_counts(),
     )
+
+
+@dataclass(frozen=True)
+class RegressionSummary:
+    """Regression evaluation metrics and residual arrays."""
+
+    mae: float
+    rmse: float
+    r2: float
+    y_true: np.ndarray
+    y_pred: np.ndarray
+    residuals: np.ndarray
+
+
+@dataclass(frozen=True)
+class CurveData:
+    """ROC and Precision-Recall curve coordinates and AUCs."""
+
+    fpr: np.ndarray
+    tpr: np.ndarray
+    roc_auc: float
+    precision: np.ndarray
+    recall: np.ndarray
+    pr_auc: float
+
+
+def compute_regression_residuals(y_true: Any, y_pred: Any) -> RegressionSummary:
+    """Compute MAE, RMSE, R^2, and residuals (y_true - y_pred)."""
+    yt = np.asarray(y_true, dtype=float)
+    yp = np.asarray(y_pred, dtype=float)
+    if len(yt) != len(yp) or len(yt) == 0:
+        raise ValueError("y_true and y_pred must be non-empty and of equal length.")
+
+    residuals = yt - yp
+    mae = float(np.mean(np.abs(residuals)))
+    rmse = float(np.sqrt(np.mean(residuals**2)))
+    ss_res = float(np.sum(residuals**2))
+    ss_tot = float(np.sum((yt - np.mean(yt)) ** 2))
+    r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 0.0
+    return RegressionSummary(
+        mae=round(mae, 4),
+        rmse=round(rmse, 4),
+        r2=round(r2, 4),
+        y_true=yt,
+        y_pred=yp,
+        residuals=residuals,
+    )
+
+
+def compute_roc_pr_curves(y_true: Any, y_score: Any) -> CurveData:
+    """Compute ROC and Precision-Recall curves for binary classification."""
+    yt = np.asarray(y_true, dtype=int)
+    ys = np.asarray(y_score, dtype=float)
+    if len(yt) != len(ys) or len(yt) == 0:
+        raise ValueError("y_true and y_score must be non-empty and of equal length.")
+
+    try:
+        from sklearn.metrics import auc, precision_recall_curve, roc_curve
+
+        fpr, tpr, _ = roc_curve(yt, ys)
+        roc_auc = float(auc(fpr, tpr))
+        prec, rec, _ = precision_recall_curve(yt, ys)
+        pr_auc = float(auc(rec, prec))
+        return CurveData(fpr=fpr, tpr=tpr, roc_auc=roc_auc, precision=prec, recall=rec, pr_auc=pr_auc)
+    except ImportError:
+        # Pure-NumPy fallback
+        order = np.argsort(-ys)
+        yt_sorted = yt[order]
+        pos = float(np.sum(yt == 1))
+        neg = float(np.sum(yt == 0))
+        tps = np.cumsum(yt_sorted == 1)
+        fps = np.cumsum(yt_sorted == 0)
+        tpr = tps / pos if pos > 0 else np.zeros_like(tps, dtype=float)
+        fpr = fps / neg if neg > 0 else np.zeros_like(fps, dtype=float)
+        prec = tps / (tps + fps)
+        rec = tpr
+        roc_auc = float(np.trapezoid(tpr, fpr))
+        pr_auc = float(np.trapezoid(prec, rec))
+        return CurveData(fpr=fpr, tpr=tpr, roc_auc=roc_auc, precision=prec, recall=rec, pr_auc=pr_auc)

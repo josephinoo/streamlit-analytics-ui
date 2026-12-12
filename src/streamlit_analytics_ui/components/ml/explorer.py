@@ -4,12 +4,16 @@ from __future__ import annotations
 
 from typing import Any
 
+import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 from streamlit_analytics_ui.adapters.dataframe import get_columns_by_kind, row_count
 from streamlit_analytics_ui.analytics.ml import (
     compute_feature_importance,
+    compute_regression_residuals,
+    compute_roc_pr_curves,
     evaluate_classification,
 )
 from streamlit_analytics_ui.themes.design_system import (
@@ -78,4 +82,49 @@ def classification_report_view(
         aspect="auto",
     )
     apply_plotly_theme(fig, title="Confusion Matrix")
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def roc_pr_explorer(
+    y_true: Any,
+    y_score: Any,
+    title: str = "ROC & Precision-Recall Curves",
+) -> None:
+    """Render side-by-side ROC and Precision-Recall curves with AUC scores."""
+    st.subheader(title)
+    curves = compute_roc_pr_curves(y_true, y_score)
+
+    c1, c2 = st.columns(2)
+    with c1:
+        fig_roc = go.Figure()
+        fig_roc.add_trace(go.Scatter(x=curves.fpr, y=curves.tpr, mode="lines", name=f"AUC = {curves.roc_auc:.3f}"))
+        fig_roc.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", line=dict(dash="dash"), name="Random"))
+        apply_plotly_theme(fig_roc, title=f"ROC Curve (AUC = {curves.roc_auc:.3f})")
+        st.plotly_chart(fig_roc, use_container_width=True)
+
+    with c2:
+        fig_pr = go.Figure()
+        fig_pr.add_trace(go.Scatter(x=curves.recall, y=curves.precision, mode="lines", name=f"AUC = {curves.pr_auc:.3f}"))
+        apply_plotly_theme(fig_pr, title=f"Precision-Recall Curve (AUC = {curves.pr_auc:.3f})")
+        st.plotly_chart(fig_pr, use_container_width=True)
+
+
+def regression_residuals_view(
+    y_true: Any,
+    y_pred: Any,
+    title: str = "Regression Residual Analysis",
+) -> None:
+    """Render MAE, RMSE, R^2, and predicted-vs-residual scatter plot."""
+    st.subheader(title)
+    summary = compute_regression_residuals(y_true, y_pred)
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("MAE", f"{summary.mae:,.4f}")
+    c2.metric("RMSE", f"{summary.rmse:,.4f}")
+    c3.metric("R²", f"{summary.r2:.4f}")
+
+    plot_df = pd.DataFrame({"Predicted": summary.y_pred, "Residual": summary.residuals})
+    fig = px.scatter(plot_df, x="Predicted", y="Residual", opacity=0.7)
+    fig.add_hline(y=0, line_dash="dash", line_color=PALETTE["muted"])
+    apply_plotly_theme(fig, title="Residuals vs Predicted")
     st.plotly_chart(fig, use_container_width=True)

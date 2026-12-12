@@ -106,3 +106,15 @@ def detect_distribution_drift(
             }
         )
     return pd.DataFrame(rows)
+
+
+def validate_with_pandera(data: Any, schema: Any) -> Any:
+    """Validate a Pandas or Polars DataFrame using an optional Pandera schema."""
+    try:
+        import pandera  # noqa: F401
+    except ImportError as exc:
+        raise ImportError(
+            "pandera is required for schema validation. "
+            "Install with: pip install 'streamlit-analytics-ui[quality]'"
+        ) from exc
+    return schema.validate(data)

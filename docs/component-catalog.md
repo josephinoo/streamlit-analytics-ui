@@ -30,7 +30,7 @@ Standard import: `import streamlit_analytics_ui as sau`
 
 | Symbol | Purpose | Key Parameters |
 | :--- | :--- | :--- |
-| `sau.smart_filter(data, columns, ...)` | Schema-aware categorical, numeric range, and date range filters with Reset button. Returns Pandas or Polars matching input. | `columns: list[str] \| None`, `key_prefix="sau_filter"` |
+| `sau.smart_filter(data, columns, ...)` | Schema-aware categorical, numeric range, and date range filters with cascading clamping, `presets`, optional `sync_url`, and Reset button. Returns Pandas or Polars matching input. | `columns`, `presets`, `sync_url=False`, `key_prefix="sau_filter"` |
 
 ---
 
@@ -40,6 +40,7 @@ Standard import: `import streamlit_analytics_ui as sau`
 | :--- | :--- | :--- |
 | `sau.data_profile(data, title)` | Dataset overview (rows, cols, memory, missing %, duplicates) + per-column stats table. | `title="Data Profile"` |
 | `sau.data_quality_report(data, title)` | Composite 0–100 quality score, progress bar, and actionable warnings. | `title="Data Quality Report"` |
+| `sau.drift_explorer(ref, cur, ...)` | 2-sample KS distribution drift bar chart and table. | `columns: list[str] \| None` |
 
 ---
 
@@ -48,8 +49,11 @@ Standard import: `import streamlit_analytics_ui as sau`
 | Symbol | Purpose | Key Parameters |
 | :--- | :--- | :--- |
 | `sau.correlation_explorer(data, ...)` | Pearson/Spearman segmented selector, Plotly heatmap, top pairs, and normality test. | `columns: list[str] \| None`, `key_prefix="sau_corr"` |
+| `sau.hypothesis_tester(data, ...)` | Two-group Welch's t-test / Mann-Whitney U comparison with 95% CI and box plot. | `value_col`, `group_col` |
 | `sau.distribution_explorer(data, ...)` | Histogram, Box, or Violin plot with automatic 10K-row sampling. | `column: str \| None`, `max_points=10_000` |
-| `sau.time_series_explorer(data, ...)` | Aggregated time-series line chart with rolling average overlay. | `date_column`, `value_column`, `rolling_window=7` |
+| `sau.time_series_explorer(data, ...)` | Aggregated time-series line chart with rolling average and optional residual decomposition. | `date_column`, `value_column`, `show_decomposition=False` |
+| `sau.scatter_explorer(data, ...)` | Interactive scatter plot with automatic sampling and point selection. | `x`, `y`, `color`, `max_points=10_000` |
+| `sau.categorical_explorer(data, ...)` | Bar, Treemap, or Sunburst breakdown for categorical + numeric columns. | `category`, `value` |
 
 ---
 
@@ -60,6 +64,8 @@ Standard import: `import streamlit_analytics_ui as sau`
 | `sau.anomaly_explorer(data, ...)` | Z-score, IQR, Isolation Forest, or LOF detector with highlighted scatter plot. | `column: str \| None`, `max_points=10_000` |
 | `sau.feature_importance_explorer(data, ...)` | RandomForest (or abs-correlation fallback) feature importance bar chart. | `target: str \| None` |
 | `sau.classification_report_view(y_true, y_pred)` | Accuracy, macro Precision/Recall/F1, and confusion matrix heatmap. | `y_true`, `y_pred` |
+| `sau.roc_pr_explorer(y_true, y_score)` | Side-by-side ROC and Precision-Recall curves with AUC scores. | `y_true`, `y_score` |
+| `sau.regression_residuals_view(y_true, y_pred)` | MAE, RMSE, R², and predicted-vs-residual scatter plot. | `y_true`, `y_pred` |
 
 ---
 

@@ -19,11 +19,21 @@ from streamlit_analytics_ui.components.metrics.kpi import kpi_card, metric_grid
 from streamlit_analytics_ui.components.ml.explorer import (
     classification_report_view,
     feature_importance_explorer,
+    regression_residuals_view,
+    roc_pr_explorer,
 )
 from streamlit_analytics_ui.components.profiling.profile import data_profile
-from streamlit_analytics_ui.components.quality.report import data_quality_report
+from streamlit_analytics_ui.components.quality.report import (
+    data_quality_report,
+    drift_explorer,
+)
 from streamlit_analytics_ui.components.statistics.correlation import correlation_explorer
+from streamlit_analytics_ui.components.statistics.hypothesis import hypothesis_tester
 from streamlit_analytics_ui.components.tables.data_table import data_table
+from streamlit_analytics_ui.components.visualization.advanced import (
+    categorical_explorer,
+    scatter_explorer,
+)
 from streamlit_analytics_ui.components.visualization.distribution import (
     distribution_explorer,
     time_series_explorer,
@@ -70,12 +80,18 @@ __all__ = [
     "smart_filter",
     "data_profile",
     "correlation_explorer",
+    "hypothesis_tester",
     "distribution_explorer",
     "time_series_explorer",
+    "scatter_explorer",
+    "categorical_explorer",
     "data_quality_report",
+    "drift_explorer",
     "anomaly_explorer",
     "feature_importance_explorer",
     "classification_report_view",
+    "roc_pr_explorer",
+    "regression_residuals_view",
     "data_table",
     "ColorTokens",
     "ThemeSpec",

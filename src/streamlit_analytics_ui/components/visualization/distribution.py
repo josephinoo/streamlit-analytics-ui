@@ -75,6 +75,7 @@ def time_series_explorer(
     value_column: str | None = None,
     title: str = "Time-Series Explorer",
     rolling_window: int = 7,
+    show_decomposition: bool = False,
     key_prefix: str = "sau_ts",
 ) -> None:
     """Render aggregated time-series trend with optional rolling average."""
@@ -110,3 +111,14 @@ def time_series_explorer(
     )
     apply_plotly_theme(fig, title=f"{val_col} over {dt_col}")
     st.plotly_chart(fig, use_container_width=True)
+
+    if show_decomposition:
+        agg_df["residual"] = agg_df[val_col] - agg_df["rolling_avg"]
+        fig_res = px.bar(
+            agg_df,
+            x=dt_col,
+            y="residual",
+            color_discrete_sequence=[PALETTE["secondary"]],
+        )
+        apply_plotly_theme(fig_res, title=f"Residual Component ({val_col} - {rolling_window}-period trend)")
+        st.plotly_chart(fig_res, use_container_width=True)
