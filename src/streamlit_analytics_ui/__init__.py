@@ -1,0 +1,73 @@
+"""Public API for streamlit-analytics-ui."""
+
+from streamlit_analytics_ui.analytics.ai import (
+    InsightProvider,
+    RuleBasedInsightProvider,
+    generate_insights,
+)
+from streamlit_analytics_ui.components.anomalies.explorer import anomaly_explorer
+from streamlit_analytics_ui.components.filters.smart_filter import smart_filter
+from streamlit_analytics_ui.components.layout import analytics_dashboard
+from streamlit_analytics_ui.components.metrics.kpi import kpi_card, metric_grid
+from streamlit_analytics_ui.components.ml.explorer import (
+    classification_report_view,
+    feature_importance_explorer,
+)
+from streamlit_analytics_ui.components.profiling.profile import data_profile
+from streamlit_analytics_ui.components.quality.report import data_quality_report
+from streamlit_analytics_ui.components.statistics.correlation import correlation_explorer
+from streamlit_analytics_ui.components.tables.data_table import data_table
+from streamlit_analytics_ui.components.visualization.distribution import (
+    distribution_explorer,
+    time_series_explorer,
+)
+from streamlit_analytics_ui.datasets.sample import load_sample_data
+from streamlit_analytics_ui.exceptions import (
+    AnalyticsUIError,
+    EmptyDataError,
+    InvalidColumnError,
+    UnsupportedDataFrameError,
+)
+from streamlit_analytics_ui.themes.design_system import export_theme_toml
+from streamlit_analytics_ui.themes.presets import (
+    ColorTokens,
+    ThemeSpec,
+    create_theme,
+    get_theme,
+    list_themes,
+    render_theme_toml,
+)
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "__version__",
+    "AnalyticsUIError",
+    "EmptyDataError",
+    "InvalidColumnError",
+    "UnsupportedDataFrameError",
+    "InsightProvider",
+    "RuleBasedInsightProvider",
+    "generate_insights",
+    "load_sample_data",
+    "analytics_dashboard",
+    "kpi_card",
+    "metric_grid",
+    "smart_filter",
+    "data_profile",
+    "correlation_explorer",
+    "distribution_explorer",
+    "time_series_explorer",
+    "data_quality_report",
+    "anomaly_explorer",
+    "feature_importance_explorer",
+    "classification_report_view",
+    "data_table",
+    "ColorTokens",
+    "ThemeSpec",
+    "list_themes",
+    "get_theme",
+    "create_theme",
+    "render_theme_toml",
+    "export_theme_toml",
+]
