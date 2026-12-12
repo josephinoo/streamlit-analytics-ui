@@ -12,6 +12,9 @@ from streamlit_analytics_ui.adapters.dataframe import (
     row_count,
     to_pandas,
 )
+from streamlit_analytics_ui.enterprise.audit import AuditEvent, AuditLogger
+from streamlit_analytics_ui.enterprise.export import ExportFormat, export_dataframe
+from streamlit_analytics_ui.enterprise.security import AccessPolicy, apply_access_policy
 from streamlit_analytics_ui.themes.design_system import render_empty_state
 
 
@@ -21,10 +24,18 @@ def data_table(
     page_size: int = 25,
     progress_columns: list[str] | None = None,
     enable_row_detail: bool = False,
+    policy: AccessPolicy | None = None,
+    audit_logger: AuditLogger | None = None,
+    classification: str | None = None,
+    export_format: ExportFormat = "csv",
     key_prefix: str = "sau_table",
 ) -> None:
-    """Render an interactive table with search, column visibility, pagination, and CSV export."""
+    """Render an interactive table with search, column visibility, RBAC, audit, and export."""
     st.subheader(title)
+    if classification:
+        st.caption(f"Classification: **{classification}**")
+    if policy is not None:
+        data = apply_access_policy(data, policy)
     total = row_count(data)
     if total == 0:
         render_empty_state("No rows to display.")
@@ -112,13 +123,26 @@ def data_table(
     with foot_l:
         st.caption(f"Showing rows {start + 1:,}–{end:,} of {filtered_total:,} matching rows.")
     with foot_r:
-        csv_bytes = pdf.to_csv(index=False).encode("utf-8")
-        st.download_button(
-            "Export CSV",
-            data=csv_bytes,
-            file_name="export.csv",
-            mime="text/csv",
-            icon=":material/download:",
-            key=f"{key_prefix}_export",
-            use_container_width=True,
-        )
+        can_export = policy.allow_export if policy is not None else True
+        if can_export:
+            payload, fname, mime = export_dataframe(
+                pdf, fmt=export_format, classification=classification
+            )
+            clicked = st.download_button(
+                f"Export {export_format.upper()}",
+                data=payload,
+                file_name=fname,
+                mime=mime,
+                icon=":material/download:",
+                key=f"{key_prefix}_export",
+                use_container_width=True,
+            )
+            if clicked and audit_logger is not None:
+                audit_logger.log(
+                    AuditEvent(
+                        action="export_data",
+                        actor=policy.role if policy else "anonymous",
+                        resource=title,
+                        details={"format": export_format, "rows": len(pdf)},
+                    )
+                )

@@ -39,6 +39,21 @@ from streamlit_analytics_ui.components.visualization.distribution import (
     time_series_explorer,
 )
 from streamlit_analytics_ui.datasets.sample import load_sample_data
+from streamlit_analytics_ui.enterprise.audit import (
+    AuditEvent,
+    AuditLogger,
+    InMemoryAuditLogger,
+    JsonLineAuditLogger,
+)
+from streamlit_analytics_ui.enterprise.export import export_dataframe
+from streamlit_analytics_ui.enterprise.i18n import format_number, t
+from streamlit_analytics_ui.enterprise.pushdown import collect_lazy, query_sql
+from streamlit_analytics_ui.enterprise.security import (
+    AccessPolicy,
+    apply_access_policy,
+    detect_pii_columns,
+    mask_pii,
+)
 from streamlit_analytics_ui.exceptions import (
     AnalyticsUIError,
     EmptyDataError,
@@ -100,4 +115,17 @@ __all__ = [
     "create_theme",
     "render_theme_toml",
     "export_theme_toml",
+    "AccessPolicy",
+    "AuditEvent",
+    "AuditLogger",
+    "InMemoryAuditLogger",
+    "JsonLineAuditLogger",
+    "apply_access_policy",
+    "collect_lazy",
+    "detect_pii_columns",
+    "export_dataframe",
+    "format_number",
+    "mask_pii",
+    "query_sql",
+    "t",
 ]

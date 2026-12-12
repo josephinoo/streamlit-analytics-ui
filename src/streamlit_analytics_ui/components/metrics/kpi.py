@@ -8,15 +8,8 @@ import streamlit as st
 
 from streamlit_analytics_ui.adapters.dataframe import row_count
 from streamlit_analytics_ui.analytics.metrics import AggFunc, compute_metric_summary
+from streamlit_analytics_ui.enterprise.i18n import format_number, t
 from streamlit_analytics_ui.themes.design_system import render_empty_state
-
-
-def _format_number(val: float) -> str:
-    if abs(val) >= 1_000_000:
-        return f"{val / 1_000_000:,.2f}M"
-    if abs(val) >= 1_000:
-        return f"{val:,.1f}"
-    return f"{val:,.2f}"
 
 
 def kpi_card(
@@ -28,9 +21,13 @@ def kpi_card(
     date_column: str | None = None,
     target: float | None = None,
     show_sparkline: bool = True,
+    certified: bool = False,
+    definition: str | None = None,
+    currency: str | None = None,
+    locale: str = "en",
     key: str | None = None,
 ) -> None:
-    """Render a native Streamlit KPI card with optional delta, sparkline, and target."""
+    """Render a native Streamlit KPI card with optional delta, sparkline, target, and certification."""
     summary = compute_metric_summary(
         data=data,
         column=column,
@@ -52,12 +49,15 @@ def kpi_card(
 
     st.metric(
         label=display_label,
-        value=_format_number(summary.value),
+        value=format_number(summary.value, locale=locale, currency=currency),
         delta=delta_str,
+        help=definition,
         border=True,
         chart_data=chart_data,
         chart_type="area",
     )
+    if certified:
+        st.caption(f":material/verified: {t('certified', lang=locale)}")
     if summary.target_attainment_pct is not None:
         st.caption(f"Target attainment: {summary.target_attainment_pct:.1f}%")
         st.progress(min(1.0, max(0.0, summary.target_attainment_pct / 100.0)))
