@@ -13,6 +13,17 @@ from streamlit_analytics_ui.analytics.ai import (
 )
 from streamlit_analytics_ui.components.ai.chat import ask_ai
 from streamlit_analytics_ui.components.anomalies.explorer import anomaly_explorer
+from streamlit_analytics_ui.components.executive.charts import (
+    cohort_heatmap,
+    funnel_explorer,
+    geo_explorer,
+    pareto_explorer,
+    waterfall_explorer,
+)
+from streamlit_analytics_ui.components.executive.operations import (
+    alert_banner,
+    pivot_explorer,
+)
 from streamlit_analytics_ui.components.filters.smart_filter import smart_filter
 from streamlit_analytics_ui.components.layout import analytics_dashboard
 from streamlit_analytics_ui.components.metrics.kpi import kpi_card, metric_grid
@@ -108,6 +119,13 @@ __all__ = [
     "roc_pr_explorer",
     "regression_residuals_view",
     "data_table",
+    "waterfall_explorer",
+    "funnel_explorer",
+    "cohort_heatmap",
+    "pareto_explorer",
+    "geo_explorer",
+    "pivot_explorer",
+    "alert_banner",
     "ColorTokens",
     "ThemeSpec",
     "list_themes",

@@ -77,3 +77,17 @@ Standard import: `import streamlit_analytics_ui as sau`
 | `sau.ask_ai(data, ...)` | Interactive conversational data chat that renders live `sau` components via tool-calling (`extra_tools` supported). | `suggestions`, `provider: ChatProvider \| None`, `extra_tools` |
 | `sau.plan_data_response(data, question)` | Pure planner returning `ChatResponse(text, tool_calls)` using `CHAT_TOOL_SCHEMAS`. | `question: str`, `provider` |
 | `sau.generate_insights(data, provider=None)` | Local rule-based dataset summary (no API key required; pluggable `InsightProvider`). | `provider: InsightProvider \| None` |
+
+---
+
+## 8. Executive BI & Banking Components
+
+| Symbol | Purpose | Key Parameters |
+| :--- | :--- | :--- |
+| `sau.waterfall_explorer(labels, values, ...)` | Financial/KPI variance bridge waterfall chart. | `measures` |
+| `sau.funnel_explorer(stages, values, ...)` | Conversion & onboarding funnel chart. | `title` |
+| `sau.cohort_heatmap(data, cohort_col, period_col, value_col)` | Cohort × period retention/metric heatmap. | `agg="mean"` |
+| `sau.pareto_explorer(data, category, value)` | 80/20 sorted bars + cumulative % curve. | `category`, `value` |
+| `sau.geo_explorer(data, location_col, value_col)` | Country-level choropleth map. | `location_col`, `value_col` |
+| `sau.pivot_explorer(data, rows, columns, values)` | Interactive pivot table with totals and CSV export. | `agg="sum"` |
+| `sau.alert_banner(rules, title)` | Threshold SLA/risk status banners (OK / Warning / Critical). | `rules: list[dict]` |
