@@ -15,8 +15,8 @@ from streamlit_analytics_ui.adapters.dataframe import (
 )
 from streamlit_analytics_ui.analytics.anomalies import detect_anomalies
 from streamlit_analytics_ui.themes.design_system import (
-    PALETTE,
     apply_plotly_theme,
+    get_active_palette,
     render_empty_state,
     render_error_state,
 )
@@ -98,12 +98,13 @@ def anomaly_explorer(
         )
         plot_df = pd.concat([anoms, normals]).sort_values("index")
 
+    palette = get_active_palette()
     fig = px.scatter(
         plot_df,
         x="index",
         y=col_sel,
         color="status",
-        color_discrete_map={"Normal": PALETTE["primary"], "Anomaly": PALETTE["danger"]},
+        color_discrete_map={"Normal": palette["primary"], "Anomaly": palette["danger"]},
         opacity=0.75,
     )
     apply_plotly_theme(fig, title=f"{col_sel} Anomalies ({method})")

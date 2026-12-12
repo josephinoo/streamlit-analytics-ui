@@ -14,8 +14,8 @@ from streamlit_analytics_ui.adapters.dataframe import (
     to_pandas,
 )
 from streamlit_analytics_ui.themes.design_system import (
-    PALETTE,
     apply_plotly_theme,
+    get_active_palette,
     render_empty_state,
 )
 
@@ -56,12 +56,13 @@ def distribution_explorer(
         render_empty_state(f"Column '{col_sel}' has no non-null values.")
         return
 
+    palette = get_active_palette()
     if chart_type == "Histogram":
-        fig = px.histogram(pdf, x=col_sel, nbins=40, color_discrete_sequence=[PALETTE["primary"]])
+        fig = px.histogram(pdf, x=col_sel, nbins=40, color_discrete_sequence=[palette["primary"]])
     elif chart_type == "Box":
-        fig = px.box(pdf, y=col_sel, color_discrete_sequence=[PALETTE["secondary"]])
+        fig = px.box(pdf, y=col_sel, color_discrete_sequence=[palette["secondary"]])
     else:
-        fig = px.violin(pdf, y=col_sel, box=True, color_discrete_sequence=[PALETTE["primary"]])
+        fig = px.violin(pdf, y=col_sel, box=True, color_discrete_sequence=[palette["primary"]])
 
     apply_plotly_theme(fig, title=f"{col_sel} ({chart_type})")
     st.plotly_chart(fig, use_container_width=True)
@@ -103,11 +104,12 @@ def time_series_explorer(
     agg_df = pdf.groupby(dt_col, as_index=False)[val_col].sum().sort_values(dt_col)
     agg_df["rolling_avg"] = agg_df[val_col].rolling(window=rolling_window, min_periods=1).mean()
 
+    palette = get_active_palette()
     fig = px.line(
         agg_df,
         x=dt_col,
         y=[val_col, "rolling_avg"],
-        color_discrete_sequence=[PALETTE["primary"], PALETTE["accent"]],
+        color_discrete_sequence=[palette["primary"], palette["accent"]],
     )
     apply_plotly_theme(fig, title=f"{val_col} over {dt_col}")
     st.plotly_chart(fig, use_container_width=True)
@@ -118,7 +120,7 @@ def time_series_explorer(
             agg_df,
             x=dt_col,
             y="residual",
-            color_discrete_sequence=[PALETTE["secondary"]],
+            color_discrete_sequence=[palette["secondary"]],
         )
         apply_plotly_theme(fig_res, title=f"Residual Component ({val_col} - {rolling_window}-period trend)")
         st.plotly_chart(fig_res, use_container_width=True)

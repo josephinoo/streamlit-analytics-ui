@@ -17,8 +17,8 @@ from streamlit_analytics_ui.analytics.ml import (
     evaluate_classification,
 )
 from streamlit_analytics_ui.themes.design_system import (
-    PALETTE,
     apply_plotly_theme,
+    get_active_palette,
     render_empty_state,
 )
 
@@ -48,13 +48,14 @@ def feature_importance_explorer(
         render_empty_state("Insufficient non-null rows to compute feature importance.")
         return
 
+    palette = get_active_palette()
     method = imp_df["method"].iloc[0]
     fig = px.bar(
         imp_df,
         x="importance",
         y="feature",
         orientation="h",
-        color_discrete_sequence=[PALETTE["secondary"]],
+        color_discrete_sequence=[palette["secondary"]],
     )
     apply_plotly_theme(fig, title=f"Feature Importance for '{tgt}' ({method})")
     st.plotly_chart(fig, use_container_width=True)
@@ -123,8 +124,9 @@ def regression_residuals_view(
     c2.metric("RMSE", f"{summary.rmse:,.4f}")
     c3.metric("R²", f"{summary.r2:.4f}")
 
+    palette = get_active_palette()
     plot_df = pd.DataFrame({"Predicted": summary.y_pred, "Residual": summary.residuals})
     fig = px.scatter(plot_df, x="Predicted", y="Residual", opacity=0.7)
-    fig.add_hline(y=0, line_dash="dash", line_color=PALETTE["muted"])
+    fig.add_hline(y=0, line_dash="dash", line_color=palette["muted"])
     apply_plotly_theme(fig, title="Residuals vs Predicted")
     st.plotly_chart(fig, use_container_width=True)

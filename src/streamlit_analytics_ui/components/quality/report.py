@@ -12,8 +12,8 @@ from streamlit_analytics_ui.analytics.quality import (
     evaluate_data_quality,
 )
 from streamlit_analytics_ui.themes.design_system import (
-    PALETTE,
     apply_plotly_theme,
+    get_active_palette,
     render_empty_state,
 )
 
@@ -51,12 +51,13 @@ def drift_explorer(
         render_empty_state("No numeric columns with sufficient observations for drift analysis.")
         return
 
+    palette = get_active_palette()
     fig = px.bar(
         drift_df,
         x="column",
         y="ks_statistic",
         color="drift_detected_at_05",
-        color_discrete_map={True: PALETTE["danger"], False: PALETTE["secondary"]},
+        color_discrete_map={True: palette["danger"], False: palette["secondary"]},
     )
     apply_plotly_theme(fig, title="KS Statistic by Column (p < 0.05 highlighted)")
     st.plotly_chart(fig, use_container_width=True)
