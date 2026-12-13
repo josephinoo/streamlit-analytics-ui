@@ -48,7 +48,7 @@ with sau.analytics_dashboard("Analytics Dashboard"):
 - **Filtering & Tables**: `smart_filter` (preserves Polars/Pandas DataFrame type), `data_table`, `pivot_table`
 - **Profiling & Data Quality**: `data_profile`, `data_quality_report` (composite 0–100 score, missingness, duplicates, KS drift)
 - **Statistics & Visualization**: `correlation_explorer`, `distribution_explorer`, `time_series_explorer` (automatic deterministic sampling >10k rows)
-- **Executive BI**: `waterfall_chart`, `funnel_chart`, `cohort_heatmap`, `pareto_chart`, `geo_choropleth`, `alert_banner`
+- **Executive BI**: `waterfall_chart`, `funnel_chart`, `cohort_heatmap`, `pareto_chart`, `geo_explorer`, `gauge_explorer`, `combo_explorer`, `ribbon_explorer`, `gantt_explorer`, `decomposition_tree`, `scorecard_explorer`, `alert_banner`
 - **Diagrams**: `diagram` (interactive node diagrams with metrics and widgets inside nodes)
 - **Anomalies & ML**: `anomaly_explorer` (Z-score, IQR, Isolation Forest, LOF), `feature_importance_explorer`, `classification_report_view`
 - **AI & Enterprise**: `ask_ai`, `generate_insights`, plus headless governance helpers in `enterprise/` (access policies, PII masking, audit, export, i18n, SQL pushdown)

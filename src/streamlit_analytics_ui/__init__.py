@@ -14,6 +14,13 @@ from streamlit_analytics_ui.analytics.ai import (
 from streamlit_analytics_ui.components.ai.chat import ask_ai
 from streamlit_analytics_ui.components.anomalies.explorer import anomaly_explorer
 from streamlit_analytics_ui.components.diagrams.flow import DiagramResult, diagram
+from streamlit_analytics_ui.components.executive.bi_visuals import (
+    combo_explorer,
+    decomposition_tree,
+    gantt_explorer,
+    gauge_explorer,
+    ribbon_explorer,
+)
 from streamlit_analytics_ui.components.executive.charts import (
     cohort_heatmap,
     funnel_explorer,
@@ -24,6 +31,7 @@ from streamlit_analytics_ui.components.executive.charts import (
 from streamlit_analytics_ui.components.executive.operations import (
     alert_banner,
     pivot_explorer,
+    scorecard_explorer,
 )
 from streamlit_analytics_ui.components.filters.smart_filter import smart_filter
 from streamlit_analytics_ui.components.layout import analytics_dashboard
@@ -129,6 +137,12 @@ __all__ = [
     "geo_explorer",
     "pivot_explorer",
     "alert_banner",
+    "gauge_explorer",
+    "combo_explorer",
+    "ribbon_explorer",
+    "gantt_explorer",
+    "decomposition_tree",
+    "scorecard_explorer",
     "ColorTokens",
     "ThemeSpec",
     "list_themes",

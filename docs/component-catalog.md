@@ -92,3 +92,9 @@ Standard import: `import streamlit_analytics_ui as sau`
 | `sau.geo_explorer(data, location_col, value_col)` | Country-level choropleth map. | `location_col`, `value_col` |
 | `sau.pivot_explorer(data, rows, columns, values)` | Interactive pivot table with totals and CSV export. | `agg="sum"` |
 | `sau.alert_banner(rules, title)` | Threshold SLA/risk status banners (OK / Warning / Critical). | `rules: list[dict]` |
+| `sau.gauge_explorer(data, column, ...)` | Radial goal gauge with target delta and warn/critical threshold bands. | `target`, `warn_threshold`, `critical_threshold` |
+| `sau.combo_explorer(data, x, bar_y, line_y)` | Combined bar + line chart with optional dual Y-axis and `group_by`. | `secondary_y=True`, `group_by` |
+| `sau.ribbon_explorer(data, period, category, value)` | Rank bump flow or stacked share transitions across periods. | `top_n=8` |
+| `sau.gantt_explorer(data, task, start, end)` | Timeline chart for tasks, milestones, and durations. | `color`, `progress` |
+| `sau.decomposition_tree(data, metric, dimensions)` | Interactive multi-level metric breakdown (`Tree` via `diagram` or `Sankey`). | `agg="sum"`, `top_n=4`, `view` |
+| `sau.scorecard_explorer(data, goals, ...)` | Goals scorecard table with status counts, progress bars, and trend sparklines. | `goals`, `at_risk_pct=85.0` |

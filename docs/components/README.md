@@ -55,6 +55,12 @@ One page per UI component. Analytics functions and themes are listed in the [cat
 - [`geo_explorer`](geo_explorer.md): Country-level choropleth.
 - [`pivot_explorer`](pivot_explorer.md): Pivot table with totals and CSV export.
 - [`alert_banner`](alert_banner.md): OK / warning / critical banners from threshold rules.
+- [`gauge_explorer`](gauge_explorer.md): Radial goal gauge with target delta and threshold bands.
+- [`combo_explorer`](combo_explorer.md): Combined bar and line chart with optional dual Y-axis.
+- [`ribbon_explorer`](ribbon_explorer.md): Category rank flow and share transitions across periods.
+- [`gantt_explorer`](gantt_explorer.md): Project or milestone timeline chart.
+- [`decomposition_tree`](decomposition_tree.md): Interactive multi-level metric breakdown (Tree or Sankey).
+- [`scorecard_explorer`](scorecard_explorer.md): Goals scorecard with attainment progress bars and sparklines.
 
 ## AI
 

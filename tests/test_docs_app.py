@@ -27,7 +27,7 @@ def test_home_renders() -> None:
     app = Path(__file__).resolve().parent.parent / "docs_app.py"
     at = AppTest.from_file(str(app), default_timeout=60).run()
     assert not at.exception, at.exception
-    assert len(COMPONENTS) == 28
+    assert len(COMPONENTS) == 34
 
 
 def test_theme_picker_restyles_streamlit() -> None:

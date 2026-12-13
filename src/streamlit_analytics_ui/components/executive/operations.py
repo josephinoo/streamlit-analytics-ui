@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import pandas as pd
 import streamlit as st
 
 from streamlit_analytics_ui.adapters.dataframe import (
@@ -12,6 +13,7 @@ from streamlit_analytics_ui.adapters.dataframe import (
     sample_dataframe,
     to_pandas,
 )
+from streamlit_analytics_ui.analytics.bi import compute_scorecard_rows
 from streamlit_analytics_ui.themes.design_system import render_empty_state
 
 
@@ -128,3 +130,59 @@ def alert_banner(
             st.warning(f"**WARNING — {label}**: `{val:,.2f}` (threshold: {warn})", icon=":material/warning:")
         else:
             st.success(f"**OK — {label}**: `{val:,.2f}`", icon=":material/check_circle:")
+
+
+def scorecard_explorer(
+    data: Any,
+    goals: list[dict[str, Any]] | None = None,
+    date_column: str | None = None,
+    at_risk_pct: float = 85.0,
+    title: str = "Goals Scorecard",
+    key_prefix: str = "sau_scorecard",
+) -> None:
+    """Render a Power BI-style Goals Scorecard with status summary, progress, and sparklines."""
+    st.subheader(title)
+    if row_count(data) == 0:
+        render_empty_state("Cannot render scorecard on an empty DataFrame.")
+        return
+
+    if goals is not None:
+        pdf = compute_scorecard_rows(
+            data=data,
+            goals=goals,
+            date_column=date_column,
+            at_risk_pct=at_risk_pct,
+        )
+    else:
+        pdf = to_pandas(data).copy()
+
+    if pdf.empty:
+        render_empty_state("No goals configured for scorecard.")
+        return
+
+    if "status" in pdf.columns:
+        counts = pdf["status"].value_counts().to_dict()
+        c1, c2, c3 = st.columns(3)
+        c1.metric("On Track", int(counts.get("On Track", 0)))
+        c2.metric("At Risk", int(counts.get("At Risk", 0)))
+        c3.metric("Off Track", int(counts.get("Off Track", 0)))
+
+    col_config: dict[str, Any] = {}
+    if "attainment_pct" in pdf.columns:
+        max_att = float(pd.to_numeric(pdf["attainment_pct"], errors="coerce").max() or 100.0)
+        col_config["attainment_pct"] = st.column_config.ProgressColumn(
+            "Attainment %",
+            format="%.1f%%",
+            min_value=0.0,
+            max_value=max(100.0, max_att),
+        )
+    if "trend" in pdf.columns:
+        col_config["trend"] = st.column_config.AreaChartColumn("Trend")
+
+    st.dataframe(
+        pdf,
+        width="stretch",
+        hide_index=True,
+        column_config=col_config or None,
+        key=f"{key_prefix}_df",
+    )
