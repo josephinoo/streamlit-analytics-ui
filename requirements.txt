@@ -1,2 +1,2 @@
 # Used by Streamlit Community Cloud to deploy docs_app.py
-.[polars,ml,quality]
+-e .[polars,ml,quality]
