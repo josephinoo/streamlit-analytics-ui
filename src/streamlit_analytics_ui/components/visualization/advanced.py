@@ -129,4 +129,4 @@ def categorical_explorer(
         fig = px.sunburst(agg_df, path=[cat_col], values=val_col)
 
     apply_plotly_theme(fig, title=f"{val_col} by {cat_col} ({chart_type})")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")

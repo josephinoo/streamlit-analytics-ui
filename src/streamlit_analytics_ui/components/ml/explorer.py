@@ -58,7 +58,7 @@ def feature_importance_explorer(
         color_discrete_sequence=[palette["secondary"]],
     )
     apply_plotly_theme(fig, title=f"Feature Importance for '{tgt}' ({method})")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
 
 
 def classification_report_view(

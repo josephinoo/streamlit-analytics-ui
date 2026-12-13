@@ -65,7 +65,7 @@ def distribution_explorer(
         fig = px.violin(pdf, y=col_sel, box=True, color_discrete_sequence=[palette["primary"]])
 
     apply_plotly_theme(fig, title=f"{col_sel} ({chart_type})")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
     if was_sampled:
         st.caption(f"Sampled {max_points:,} rows for responsive browser rendering.")
 
@@ -112,7 +112,7 @@ def time_series_explorer(
         color_discrete_sequence=[palette["primary"], palette["accent"]],
     )
     apply_plotly_theme(fig, title=f"{val_col} over {dt_col}")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
 
     if show_decomposition:
         agg_df["residual"] = agg_df[val_col] - agg_df["rolling_avg"]
@@ -123,4 +123,4 @@ def time_series_explorer(
             color_discrete_sequence=[palette["secondary"]],
         )
         apply_plotly_theme(fig_res, title=f"Residual Component ({val_col} - {rolling_window}-period trend)")
-        st.plotly_chart(fig_res, use_container_width=True)
+        st.plotly_chart(fig_res, use_container_width=True, key=f"{key_prefix}_res_chart")

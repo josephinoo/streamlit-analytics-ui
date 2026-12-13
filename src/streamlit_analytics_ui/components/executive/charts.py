@@ -162,7 +162,7 @@ def pareto_explorer(
     fig.add_hline(y=80, line_dash="dash", line_color=palette["muted"], secondary_y=True)
     apply_plotly_theme(fig, title=f"{val_col} Pareto by {cat_col}")
     fig.update_yaxes(range=[0, 105], secondary_y=True)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
 
 
 def geo_explorer(
@@ -204,4 +204,4 @@ def geo_explorer(
         color_continuous_scale="Blues",
     )
     apply_plotly_theme(fig, title=f"{val_col} by {loc_col}")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")

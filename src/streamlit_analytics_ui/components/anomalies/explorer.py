@@ -108,4 +108,4 @@ def anomaly_explorer(
         opacity=0.75,
     )
     apply_plotly_theme(fig, title=f"{col_sel} Anomalies ({method})")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")

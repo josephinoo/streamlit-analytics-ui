@@ -60,7 +60,7 @@ def correlation_explorer(
             aspect="auto",
         )
         apply_plotly_theme(fig, title=f"{method.title()} Correlation Matrix")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
 
     with col_right:
         st.markdown("**Top Correlated Pairs**")

@@ -98,4 +98,4 @@ def hypothesis_tester(
     sub_df = pdf[pdf[grp_sel].astype(str).isin([group_a, group_b])]
     fig = px.box(sub_df, x=grp_sel, y=val_sel, color=grp_sel)
     apply_plotly_theme(fig, title=f"{val_sel}: {group_a} vs {group_b}")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
