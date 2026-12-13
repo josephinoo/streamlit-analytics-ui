@@ -1,49 +1,72 @@
-# Architecture Proposal — `streamlit-analytics-ui`
+# Architecture
 
-## Layered Architecture
+`streamlit-analytics-ui` keeps the math apart from the UI: every component reads a DataFrame,
+asks a pure function for the result, and draws it with native Streamlit and Plotly.
+
+## Layers
 
 ```text
-+---------------------------------------------------------------+
-|                Streamlit Components (UI Layer)                |
-|  metric_grid, smart_filter, data_profile, correlation_explorer|
-|  distribution_explorer, anomaly_explorer, data_table, etc.    |
-+---------------------------------------------------------------+
-                                |
-                                v
-+---------------------------------------------------------------+
-|                 Themes & Design System                        |
-|  CSS tokens (light/dark), Plotly template, empty/error states |
-+---------------------------------------------------------------+
-                                |
-                                v
-+---------------------------------------------------------------+
-|                 Pure Analytics Engine                         |
-|  metrics, profiling, statistics, quality, anomalies, ml, ai   |
-|  (Zero Streamlit imports — 100% unit-testable)                |
-+---------------------------------------------------------------+
-                                |
-                                v
-+---------------------------------------------------------------+
-|                 DataFrame Adapter Layer                       |
-|  Pandas & Polars detection, schema classification, sampling   |
-+---------------------------------------------------------------+
+                     your Streamlit app
+                             |
+                             v
+  components/   widgets, layout, charts          <--  themes/   presets, Plotly styling
+        |                  |
+        v                  v
+  analytics/            enterprise/
+  metrics, profiling,   access policy, PII masking, audit,
+  statistics, quality,  export, i18n, lazy/SQL pushdown
+  anomalies, ml, ai
+        |                  |
+        +--------+---------+
+                 v
+  adapters/     pandas and Polars detection, schema, sampling
 ```
 
-## Key Design Decisions
+| Layer | Does | Must not |
+| :--- | :--- | :--- |
+| `components/` | Widgets, session state, rendering | Hold analytical logic worth testing on its own |
+| `analytics/` | Returns values and DataFrames | Import Streamlit |
+| `adapters/` | Hides the pandas/Polars difference | Import Streamlit |
+| `enterprise/` | Governance helpers, usable without the UI | |
+| `themes/` | Color tokens, Plotly styling, empty and error states | |
 
-### 1. Native-First Streamlit + Plotly
-Instead of maintaining a heavy custom React/TypeScript build for every widget, `streamlit-analytics-ui` uses native Streamlit primitives (`st.columns`, `st.metric`, `st.dataframe`, `st.data_editor`, `st.tabs`, `st.expander`) paired with Plotly for interactive analytical charts and a minimal CSS design system. This keeps installation fast, avoids frontend build fragility, and guarantees compatibility with Streamlit's light/dark themes.
+`datasets/` provides the sample data used by the docs, examples and tests.
 
-### 2. Pandas & Polars Interoperability
-`adapters/dataframe.py` inspects incoming objects by module/class name (`polars.DataFrame` vs `pandas.DataFrame`) so `polars` remains an optional dependency.
-- Schema classification maps columns into `numeric`, `categorical`, `datetime`, and `boolean`.
-- `smart_filter` applies predicates using native Pandas or Polars expressions and returns the same DataFrame type the caller passed in.
-- Analytical functions convert only the required columns or sampled subsets when calling SciPy/NumPy/Scikit-learn.
+## What happens on a rerun
 
-### 3. Performance & Browser Rendering Limits
-- **Server-side**: Vectorized NumPy/Pandas/Polars operations handle 100K–1M+ rows in milliseconds to low seconds.
-- **Browser-side**: Sending >50K raw points to Plotly/browser DOM degrades responsiveness. Visualization components automatically apply deterministic sampling (default `max_points=10_000`) and display a clear caption when sampling is active.
+1. The component checks for empty input and picks columns by kind (`numeric`, `categorical`,
+   `datetime`, `boolean`).
+2. Widgets are keyed with `key_prefix`, so two instances can live on one page.
+3. An `analytics/` function computes the result. Profiling and correlation are cached with
+   `st.cache_data`.
+4. The figure goes through `apply_plotly_theme` and is drawn.
 
-### 4. Optional Extensions
-- `scikit-learn`: Enables Isolation Forest and Local Outlier Factor in `anomaly_explorer`, and RandomForest/ROC/PR curves in ML components. Graceful fallback to Z-score/IQR and correlation-based importance when not installed.
-- `ai.py`: Provides a local, deterministic `RuleBasedInsightProvider` by default and an `InsightProvider` protocol for optional external LLM integrations. No user data leaves the machine unless the developer explicitly plugs in an external provider.
+## Design decisions
+
+**Native Streamlit, no custom frontend.** No React build to maintain or break.
+
+**pandas and Polars.** The backend is detected by class name, so Polars stays optional.
+`smart_filter` returns the same type it received. Other functions convert only what they need.
+
+**Sampling.** The browser slows down long before the server does. Distribution, scatter and
+anomaly plots sample above `max_points` (10,000); anomaly plots keep every anomaly.
+`data_table` and `pivot_explorer` sample above `max_rows`, so their totals and exports are partial.
+
+**Optional dependencies.** `ml` (scikit-learn) is needed for Isolation Forest and Local Outlier
+Factor. Feature importance and ROC/PR fall back to NumPy/pandas without it.
+
+**Local AI by default.** `ask_ai` uses a rule-based planner. Data only leaves the machine if you
+pass an external `ChatProvider`; PII is masked by default before that.
+
+## Theming limits
+
+`analytics_dashboard(theme=...)` changes the library's chart palette. Native colors, fonts and
+buttons come from Streamlit's config: generate it with `export_theme_toml`.
+
+## Adding a component
+
+1. Put the logic in `analytics/` with a test.
+2. Add the widget under `components/`, with a `key_prefix` and an empty state.
+3. Export it in `__init__.py`.
+4. Add `docs/components/<name>.md` with a `python` example, and list it in the index.
+   The docs app picks it up and tests it.
