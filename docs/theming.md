@@ -1,19 +1,19 @@
 # Theming & Custom Design System
 
-`streamlit-analytics-ui` incluye **4 presets duales (Light + Dark)** inspirados en los demos oficiales de Streamlit, además de un **Theme Builder** para que cada equipo cree su propio diseño de marca.
+`streamlit-analytics-ui` includes **4 dual presets (Light + Dark)** inspired by Streamlit's official demos, plus a **Theme Builder** so every team can create its own brand design.
 
-## Presets Incluidos
+## Included Presets
 
-| Preset | Estilo | Tipografía | Acento |
+| Preset | Style | Typography | Accent |
 | :--- | :--- | :--- | :--- |
-| `nimbus` (default) | SaaS BI moderno | `Geist` + `Geist Mono` | Indigo (`#5B5BD6`) |
-| `ivory` | Editorial / calmado | `Source Serif 4` + `DM Sans` | Clay (`#B85636`) |
-| `cairn_lab` | Analítico editorial | `Fraunces` + `Instrument Sans` | Burnt Orange (`#C2410C`), botones pill |
-| `cairn` | Operacional / Enterprise | `Plus Jakarta Sans` + `JetBrains Mono` | Teal (`#007A6D`) |
+| `nimbus` (default) | Modern SaaS BI | `Geist` + `Geist Mono` | Indigo (`#5B5BD6`) |
+| `ivory` | Editorial / calm | `Source Serif 4` + `DM Sans` | Clay (`#B85636`) |
+| `cairn_lab` | Editorial analytics | `Fraunces` + `Instrument Sans` | Burnt Orange (`#C2410C`), pill buttons |
+| `cairn` | Operational / Enterprise | `Plus Jakarta Sans` + `JetBrains Mono` | Teal (`#007A6D`) |
 
-## Usar un Preset
+## Using a Preset
 
-1. Exporta el `.streamlit/config.toml` en tu proyecto:
+1. Export `.streamlit/config.toml` in your project:
 
 ```python
 import streamlit_analytics_ui as sau
@@ -21,32 +21,32 @@ import streamlit_analytics_ui as sau
 sau.export_theme_toml(".streamlit/config.toml", theme="cairn")
 ```
 
-2. Opcionalmente, pasa el preset al dashboard para sincronizar también los gráficos Plotly:
+2. Optionally, pass the preset to the dashboard to sync Plotly charts as well:
 
 ```python
-with sau.analytics_dashboard("Mi Dashboard", theme="cairn"):
+with sau.analytics_dashboard("My Dashboard", theme="cairn"):
     ...
 ```
 
-## Crear tu Propio Diseño (`create_theme`)
+## Creating Your Own Design (`create_theme`)
 
-Puedes derivar cualquier preset y personalizar colores, fuentes o radios sin escribir TOML a mano:
+You can derive any preset and customize colors, fonts, or radii without writing TOML by hand:
 
 ```python
 import streamlit_analytics_ui as sau
 
 brand_theme = sau.create_theme(
-    "mi_marca",
+    "my_brand",
     base="nimbus",
     primary_light="#0F62FE",
     primary_dark="#4589FF",
     button_radius="full",
 )
 
-# Exportar a .streamlit/config.toml
+# Export to .streamlit/config.toml
 sau.export_theme_toml(".streamlit/config.toml", theme=brand_theme)
 
-# Y usarlo en el dashboard
+# And use it in the dashboard
 with sau.analytics_dashboard("Analytics", theme=brand_theme):
     ...
 ```
