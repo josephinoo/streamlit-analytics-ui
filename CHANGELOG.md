@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-12-13
+
+### Added
+- Pure BI analytics layer (`analytics/bi.py`) for ribbon rank transitions, multi-level decomposition trees, and goal scorecard evaluation.
+- Six new executive BI components: `gauge_explorer`, `combo_explorer`, `ribbon_explorer`, `gantt_explorer`, `decomposition_tree` (Tree via `sau.diagram` & Sankey), and `scorecard_explorer`.
+- Conditional background tint (`color_columns`) and inline area sparklines (`sparkline_columns`) in `data_table`.
+
+### Changed
+- Expanded `categorical_explorer` with `Donut`, `Pie`, `group_by` (`grouped` / `stacked` / `percent`), horizontal bars, multi-level `Treemap`/`Sunburst`, and `facet`.
+- Expanded `scatter_explorer` with bubble `size`, categorical `dot` plot mode, and `facet`.
+- Expanded `time_series_explorer` with `Area` style, `group_by` multi-series/stacked area, and `facet`.
+- Expanded `geo_explorer` with coordinate-based bubble maps (`lat_col`, `lon_col`, `size_col`).
+
 ## [0.1.1] - 2026-12-13
 
 ### Added
