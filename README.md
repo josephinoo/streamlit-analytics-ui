@@ -1,18 +1,11 @@
 # streamlit-analytics-ui
 
-A production-grade, composable **Data Analytics & BI component library** for Streamlit with native **Pandas** and **Polars** support.
+[![PyPI version](https://img.shields.io/pypi/v/streamlit-analytics-ui)](https://pypi.org/project/streamlit-analytics-ui/)
+[![Python versions](https://img.shields.io/pypi/pyversions/streamlit-analytics-ui)](https://pypi.org/project/streamlit-analytics-ui/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/josephinoo/streamlit-analytics-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/josephinoo/streamlit-analytics-ui/actions/workflows/ci.yml)
 
-## Features
-
-- **KPI & Metrics**: `metric_grid`, `kpi_card` with period-over-period deltas, target vs. actual, and sparklines.
-- **Smart Filtering**: `smart_filter` with automatic schema detection (categorical, numeric range, date range), reset button, and return in the caller's original DataFrame type (Pandas or Polars).
-- **Data Profiling**: `data_profile` for dataset overview, memory usage, missingness, duplicates, cardinality, and outlier counts.
-- **Statistical Analysis**: `correlation_explorer` with Pearson/Spearman heatmaps, top pairs, normality tests, and two-group hypothesis testing.
-- **Visualizations**: `distribution_explorer` (histogram, box, violin) and `time_series_explorer` (trend + rolling average) with automatic deterministic sampling for large datasets.
-- **Data Quality**: `data_quality_report` with composite quality score (0–100), missingness, duplicates, and KS distribution drift.
-- **Anomaly Detection**: `anomaly_explorer` with Z-score, IQR, and optional scikit-learn Isolation Forest & Local Outlier Factor.
-- **ML Diagnostics**: `feature_importance_explorer` and `classification_report_view` (confusion matrix, precision/recall/F1, ROC/PR).
-- **Advanced Data Table**: `data_table` with search, column visibility, pagination, summary bar, and CSV export.
+Polars-first & Pandas-native **Data Analytics & BI component library** for Streamlit — with native sparklines, smart filters, statistical explorers, executive charts, and dual light/dark themes.
 
 ## Installation
 
@@ -20,28 +13,13 @@ A production-grade, composable **Data Analytics & BI component library** for Str
 pip install streamlit-analytics-ui
 ```
 
-Optional extras:
+With optional extras (`polars`, `ml`, `quality`):
 
 ```bash
 pip install "streamlit-analytics-ui[polars,ml,quality]"
 ```
 
 ## Quickstart
-
-Create a virtual environment and install in editable mode:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-```
-
-Or with `uv`:
-
-```bash
-uv venv
-uv pip install -e ".[dev]"
-```
 
 ```python
 import streamlit as st
@@ -51,7 +29,7 @@ st.set_page_config(page_title="Analytics Dashboard", layout="wide")
 
 df = sau.load_sample_data()
 
-with sau.analytics_dashboard():
+with sau.analytics_dashboard("Analytics Dashboard"):
     sau.metric_grid(
         data=df,
         metrics=["revenue", "orders", "customers"],
@@ -64,11 +42,42 @@ with sau.analytics_dashboard():
     sau.distribution_explorer(filtered_df, column="revenue")
 ```
 
+## What's Included
+
+- **KPI & Metrics**: `metric_grid`, `kpi_card` (native `st.metric` sparklines, period-over-period deltas, targets)
+- **Filtering & Tables**: `smart_filter` (preserves Polars/Pandas DataFrame type), `data_table`, `pivot_table`
+- **Profiling & Data Quality**: `data_profile`, `data_quality_report` (composite 0–100 score, missingness, duplicates, KS drift)
+- **Statistics & Visualization**: `correlation_explorer`, `distribution_explorer`, `time_series_explorer` (automatic deterministic sampling >10k rows)
+- **Executive BI**: `waterfall_chart`, `funnel_chart`, `cohort_heatmap`, `pareto_chart`, `geo_choropleth`, `alert_banner`
+- **Diagrams**: `diagram` (interactive node diagrams with metrics and widgets inside nodes)
+- **Anomalies & ML**: `anomaly_explorer` (Z-score, IQR, Isolation Forest, LOF), `feature_importance_explorer`, `classification_report_view`
+- **AI & Enterprise**: `ask_ai`, `generate_insights`, plus headless governance helpers in `enterprise/` (access policies, PII masking, audit, export, i18n, SQL pushdown)
+
+## Theming
+
+Includes 4 dual light/dark presets (`nimbus`, `ivory`, `cairn_lab`, `cairn`) and a `create_theme` builder:
+
+```python
+brand = sau.create_theme("acme", base="nimbus", primary_light="#0F62FE", button_radius="full")
+sau.export_theme_toml(".streamlit/config.toml", theme=brand)
+
+with sau.analytics_dashboard("Acme BI", theme=brand):
+    ...
+```
+
 ## Documentation
 
-- [Component reference](docs/components/README.md)
 - Live docs app: `streamlit run docs_app.py`
-- [Competitive Analysis](docs/competitive-analysis.md)
+- [Component Reference](docs/components/README.md) & [Component Catalog](docs/component-catalog.md)
+- [Theming Guide](docs/theming.md)
 - [Architecture](docs/architecture.md)
-- [Roadmap](docs/roadmap.md)
 - [Demo App](examples/demo_app.py)
+
+## Development
+
+```bash
+uv venv && uv pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/ruff check src tests examples benchmarks
+.venv/bin/mypy src
+```
