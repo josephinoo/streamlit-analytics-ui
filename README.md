@@ -67,6 +67,7 @@ with sau.analytics_dashboard():
 ## Documentation
 
 - [Component reference](docs/components/README.md)
+- Live docs app: `streamlit run docs_app.py`
 - [Competitive Analysis](docs/competitive-analysis.md)
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
