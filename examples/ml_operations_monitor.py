@@ -26,7 +26,7 @@ with sau.analytics_dashboard("MLOps & Data Quality Monitor", theme="cairn_lab"):
         drift_df = detect_distribution_drift(
             baseline_df, current_df, columns=["revenue", "profit", "orders"]
         )
-        st.dataframe(drift_df, use_container_width=True, hide_index=True)
+        st.dataframe(drift_df, width="stretch", hide_index=True)
 
     with tabs[1]:
         sau.feature_importance_explorer(current_df, target="revenue", key_prefix="mlops_fi")

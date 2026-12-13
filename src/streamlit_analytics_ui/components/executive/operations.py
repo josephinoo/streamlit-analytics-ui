@@ -82,7 +82,7 @@ def pivot_explorer(
             margins_name="Total",
         )
 
-    st.dataframe(pivot, use_container_width=True)
+    st.dataframe(pivot, width="stretch")
     st.download_button(
         "Export Pivot CSV",
         data=pivot.to_csv().encode("utf-8"),

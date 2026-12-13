@@ -66,6 +66,7 @@ with sau.analytics_dashboard():
 
 ## Documentation
 
+- [Component reference](docs/components/README.md)
 - [Competitive Analysis](docs/competitive-analysis.md)
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)

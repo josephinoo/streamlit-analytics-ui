@@ -38,4 +38,4 @@ def data_profile(data: Any, title: str = "Data Profile") -> None:
         st.warning(f"Constant columns detected: {', '.join(overview.constant_columns)}")
 
     profile_df = profiles_to_dataframe(profiles)
-    st.dataframe(profile_df, use_container_width=True, hide_index=True)
+    st.dataframe(profile_df, width="stretch", hide_index=True)

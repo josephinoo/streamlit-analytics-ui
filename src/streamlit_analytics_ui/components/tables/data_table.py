@@ -104,7 +104,7 @@ def data_table(
     if enable_row_detail:
         event = st.dataframe(
             page_df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config=col_config or None,
             on_select="rerun",
@@ -120,7 +120,7 @@ def data_table(
     else:
         st.dataframe(
             page_df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config=col_config or None,
         )
@@ -141,7 +141,7 @@ def data_table(
                 mime=mime,
                 icon=":material/download:",
                 key=f"{key_prefix}_export",
-                use_container_width=True,
+                width="stretch",
             )
             if clicked and audit_logger is not None:
                 audit_logger.log(

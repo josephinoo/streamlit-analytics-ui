@@ -58,13 +58,14 @@ def feature_importance_explorer(
         color_discrete_sequence=[palette["secondary"]],
     )
     apply_plotly_theme(fig, title=f"Feature Importance for '{tgt}' ({method})")
-    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
 
 
 def classification_report_view(
     y_true: Any,
     y_pred: Any,
     title: str = "Classification Evaluation",
+    key_prefix: str = "sau_ml_cls",
 ) -> None:
     """Render classification metrics and confusion matrix heatmap."""
     st.subheader(title)
@@ -83,13 +84,14 @@ def classification_report_view(
         aspect="auto",
     )
     apply_plotly_theme(fig, title="Confusion Matrix")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
 
 
 def roc_pr_explorer(
     y_true: Any,
     y_score: Any,
     title: str = "ROC & Precision-Recall Curves",
+    key_prefix: str = "sau_ml_roc",
 ) -> None:
     """Render side-by-side ROC and Precision-Recall curves with AUC scores."""
     st.subheader(title)
@@ -101,19 +103,20 @@ def roc_pr_explorer(
         fig_roc.add_trace(go.Scatter(x=curves.fpr, y=curves.tpr, mode="lines", name=f"AUC = {curves.roc_auc:.3f}"))
         fig_roc.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", line=dict(dash="dash"), name="Random"))
         apply_plotly_theme(fig_roc, title=f"ROC Curve (AUC = {curves.roc_auc:.3f})")
-        st.plotly_chart(fig_roc, use_container_width=True)
+        st.plotly_chart(fig_roc, width="stretch", key=f"{key_prefix}_roc_chart")
 
     with c2:
         fig_pr = go.Figure()
         fig_pr.add_trace(go.Scatter(x=curves.recall, y=curves.precision, mode="lines", name=f"AUC = {curves.pr_auc:.3f}"))
         apply_plotly_theme(fig_pr, title=f"Precision-Recall Curve (AUC = {curves.pr_auc:.3f})")
-        st.plotly_chart(fig_pr, use_container_width=True)
+        st.plotly_chart(fig_pr, width="stretch", key=f"{key_prefix}_pr_chart")
 
 
 def regression_residuals_view(
     y_true: Any,
     y_pred: Any,
     title: str = "Regression Residual Analysis",
+    key_prefix: str = "sau_ml_reg",
 ) -> None:
     """Render MAE, RMSE, R^2, and predicted-vs-residual scatter plot."""
     st.subheader(title)
@@ -129,4 +132,4 @@ def regression_residuals_view(
     fig = px.scatter(plot_df, x="Predicted", y="Residual", opacity=0.7)
     fig.add_hline(y=0, line_dash="dash", line_color=palette["muted"])
     apply_plotly_theme(fig, title="Residuals vs Predicted")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")

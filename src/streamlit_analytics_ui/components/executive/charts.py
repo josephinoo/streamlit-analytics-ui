@@ -27,6 +27,7 @@ def waterfall_explorer(
     values: list[float],
     measures: list[str] | None = None,
     title: str = "Waterfall Variance Bridge",
+    key_prefix: str = "sau_waterfall",
 ) -> None:
     """Render a financial/KPI waterfall bridge chart."""
     st.subheader(title)
@@ -47,13 +48,14 @@ def waterfall_explorer(
         )
     )
     apply_plotly_theme(fig, title=title)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
 
 
 def funnel_explorer(
     stages: list[str],
     values: list[float],
     title: str = "Conversion Funnel",
+    key_prefix: str = "sau_funnel",
 ) -> None:
     """Render a conversion or onboarding funnel chart."""
     st.subheader(title)
@@ -71,7 +73,7 @@ def funnel_explorer(
         )
     )
     apply_plotly_theme(fig, title=title)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
 
 
 def cohort_heatmap(
@@ -81,6 +83,7 @@ def cohort_heatmap(
     value_col: str,
     agg: str = "mean",
     title: str = "Cohort Retention Heatmap",
+    key_prefix: str = "sau_cohort",
 ) -> None:
     """Render a cohort x period retention/metric heatmap."""
     st.subheader(title)
@@ -97,7 +100,7 @@ def cohort_heatmap(
     pivot = pdf.pivot_table(index=cohort_col, columns=period_col, values=value_col, aggfunc=agg)
     fig = px.imshow(pivot, text_auto=".1f", color_continuous_scale="Blues", aspect="auto")
     apply_plotly_theme(fig, title=title)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
 
 
 def pareto_explorer(
@@ -162,7 +165,7 @@ def pareto_explorer(
     fig.add_hline(y=80, line_dash="dash", line_color=palette["muted"], secondary_y=True)
     apply_plotly_theme(fig, title=f"{val_col} Pareto by {cat_col}")
     fig.update_yaxes(range=[0, 105], secondary_y=True)
-    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
 
 
 def geo_explorer(
@@ -204,4 +207,4 @@ def geo_explorer(
         color_continuous_scale="Blues",
     )
     apply_plotly_theme(fig, title=f"{val_col} by {loc_col}")
-    st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")

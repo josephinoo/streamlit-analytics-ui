@@ -43,6 +43,7 @@ def drift_explorer(
     current: Any,
     columns: list[str] | None = None,
     title: str = "Distribution Drift Explorer",
+    key_prefix: str = "sau_drift",
 ) -> None:
     """Render 2-sample KS distribution drift chart and table between reference and current data."""
     st.subheader(title)
@@ -60,5 +61,5 @@ def drift_explorer(
         color_discrete_map={True: palette["danger"], False: palette["secondary"]},
     )
     apply_plotly_theme(fig, title="KS Statistic by Column (p < 0.05 highlighted)")
-    st.plotly_chart(fig, use_container_width=True)
-    st.dataframe(drift_df, use_container_width=True, hide_index=True)
+    st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
+    st.dataframe(drift_df, width="stretch", hide_index=True)

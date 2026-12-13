@@ -60,12 +60,12 @@ def correlation_explorer(
             aspect="auto",
         )
         apply_plotly_theme(fig, title=f"{method.title()} Correlation Matrix")
-        st.plotly_chart(fig, use_container_width=True, key=f"{key_prefix}_chart")
+        st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
 
     with col_right:
         st.markdown("**Top Correlated Pairs**")
         pairs = top_correlated_pairs(corr, top_n=10)
-        st.dataframe(pairs, use_container_width=True, hide_index=True)
+        st.dataframe(pairs, width="stretch", hide_index=True)
 
         selected_col = st.selectbox(
             "Normality Check (Column)",
