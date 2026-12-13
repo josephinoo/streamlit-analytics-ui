@@ -16,7 +16,41 @@ from streamlit_analytics_ui.adapters.dataframe import (
 from streamlit_analytics_ui.enterprise.audit import AuditEvent, AuditLogger
 from streamlit_analytics_ui.enterprise.export import ExportFormat, export_dataframe
 from streamlit_analytics_ui.enterprise.security import AccessPolicy, apply_access_policy
-from streamlit_analytics_ui.themes.design_system import render_empty_state
+from streamlit_analytics_ui.themes.design_system import get_active_palette, render_empty_state
+
+
+def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    cleaned = hex_color.lstrip("#")
+    if len(cleaned) == 6:
+        return int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16)
+    return 15, 98, 254
+
+
+def _apply_color_scale(df: pd.DataFrame, color_columns: list[str], hex_color: str) -> Any:
+    r, g, b = _hex_to_rgb(hex_color)
+    styler = df.style
+    for col in color_columns:
+        if col not in df.columns:
+            continue
+        series = pd.to_numeric(df[col], errors="coerce").dropna()
+        if series.empty:
+            continue
+        lo, hi = float(series.min()), float(series.max())
+        span = hi - lo
+
+        def _cell_bg(val: Any, _lo: float = lo, _span: float = span) -> str:
+            try:
+                num = float(val)
+            except (TypeError, ValueError):
+                return ""
+            if pd.isna(num):
+                return ""
+            ratio = 0.25 if _span <= 0 else max(0.0, min(1.0, (num - _lo) / _span))
+            alpha = 0.08 + 0.32 * ratio
+            return f"background-color: rgba({r}, {g}, {b}, {alpha:.2f})"
+
+        styler = styler.map(_cell_bg, subset=[col])
+    return styler
 
 
 def data_table(
@@ -31,6 +65,8 @@ def data_table(
     export_format: ExportFormat = "csv",
     max_rows: int = 50_000,
     key_prefix: str = "sau_table",
+    color_columns: list[str] | None = None,
+    sparkline_columns: list[str] | None = None,
 ) -> None:
     """Render an interactive table with search, column visibility, RBAC, audit, and export."""
     st.subheader(title)
@@ -100,10 +136,21 @@ def data_table(
                     min_value=0.0,
                     max_value=max_val,
                 )
+    if sparkline_columns:
+        for scol in sparkline_columns:
+            if scol in page_df.columns:
+                col_config[scol] = st.column_config.AreaChartColumn(scol.replace("_", " ").title())
+
+    active_color_cols = [c for c in (color_columns or []) if c in page_df.columns]
+    table_obj: Any = (
+        _apply_color_scale(page_df, active_color_cols, get_active_palette()["primary"])
+        if active_color_cols
+        else page_df
+    )
 
     if enable_row_detail:
         event = st.dataframe(
-            page_df,
+            table_obj,
             width="stretch",
             hide_index=True,
             column_config=col_config or None,
@@ -119,7 +166,7 @@ def data_table(
                     st.json(page_df.iloc[row_idx].to_dict())
     else:
         st.dataframe(
-            page_df,
+            table_obj,
             width="stretch",
             hide_index=True,
             column_config=col_config or None,

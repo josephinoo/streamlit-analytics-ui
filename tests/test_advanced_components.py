@@ -42,3 +42,37 @@ sau.data_table(df, progress_columns=["revenue"], enable_row_detail=True)
     at = AppTest.from_string(script, default_timeout=30)
     at.run()
     assert not at.exception
+
+
+def test_phase_a_explorers_and_table_styling_render_without_exceptions() -> None:
+    script = """
+import pandas as pd
+import streamlit_analytics_ui as sau
+
+df = sau.load_sample_data(n_rows=120)
+
+sau.categorical_explorer(df, category="country", value="revenue", group_by="category", view="Bar", bar_mode="stacked", orientation="h", key_prefix="cat_bar")
+sau.categorical_explorer(df, category="country", value="revenue", view="Donut", key_prefix="cat_donut")
+sau.categorical_explorer(df, category="country", value="revenue", view="Pie", key_prefix="cat_pie")
+sau.categorical_explorer(df, category="country", value="revenue", group_by="category", view="Treemap", key_prefix="cat_tree")
+sau.scatter_explorer(df, x="orders", y="revenue", color="category", size="profit", facet="channel", key_prefix="sc_bubble")
+sau.scatter_explorer(df, x="category", y="revenue", mode="dot", key_prefix="sc_dot")
+sau.time_series_explorer(df, date_column="date", value_column="revenue", chart_type="area", group_by="category", key_prefix="ts_area")
+
+geo_pts = pd.DataFrame({
+    "city": ["NYC", "Berlin", "Madrid"],
+    "lat": [40.71, 52.52, 40.42],
+    "lon": [-74.00, 13.40, -3.70],
+    "rev": [100.0, 80.0, -5.0],
+})
+sau.geo_explorer(geo_pts, location_col="city", value_col="rev", lat_col="lat", lon_col="lon", size_col="rev", key_prefix="geo_pts")
+
+tbl_df = pd.DataFrame({
+    "account": ["Acme", "Globex"],
+    "score": [92.0, 64.0],
+    "history": [[10, 20, 30], [30, 20, 15]],
+})
+sau.data_table(tbl_df, color_columns=["score"], sparkline_columns=["history"], key_prefix="tbl_styled")
+"""
+    at = AppTest.from_string(script, default_timeout=45).run()
+    assert not at.exception, at.exception

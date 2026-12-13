@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -12,6 +13,7 @@ from plotly.subplots import make_subplots
 from streamlit_analytics_ui.adapters.dataframe import (
     get_columns_by_kind,
     row_count,
+    sample_dataframe,
     to_pandas,
     validate_columns,
 )
@@ -172,13 +174,46 @@ def geo_explorer(
     data: Any,
     location_col: str | None = None,
     value_col: str | None = None,
+    lat_col: str | None = None,
+    lon_col: str | None = None,
+    size_col: str | None = None,
     title: str = "Geographic Overview",
     key_prefix: str = "sau_geo",
 ) -> None:
-    """Render a country-level choropleth map."""
+    """Render a country-level choropleth or coordinate-based bubble map."""
     st.subheader(title)
     if row_count(data) == 0:
         render_empty_state("Cannot render map on an empty DataFrame.")
+        return
+
+    if lat_col is not None and lon_col is not None:
+        needed = [c for c in (lat_col, lon_col, size_col, value_col, location_col) if c is not None]
+        validate_columns(data, list(dict.fromkeys(needed)))
+        sampled, was_sampled = sample_dataframe(data, max_rows=10_000)
+        pdf = to_pandas(sampled, list(dict.fromkeys(needed))).dropna(subset=[lat_col, lon_col])
+        if pdf.empty:
+            render_empty_state("No non-null coordinates available for map.")
+            return
+        size_arg: str | None = None
+        if size_col is not None:
+            safe_sizes = pd.to_numeric(pdf[size_col], errors="coerce").fillna(0.0).clip(lower=0.0)
+            if float(safe_sizes.max()) > 0:
+                pdf = pdf.copy()
+                pdf["_sau_geo_size"] = safe_sizes
+                size_arg = "_sau_geo_size"
+        fig = px.scatter_geo(
+            pdf,
+            lat=lat_col,
+            lon=lon_col,
+            size=size_arg,
+            color=value_col,
+            hover_name=location_col,
+            projection="natural earth",
+        )
+        apply_plotly_theme(fig, title=title)
+        st.plotly_chart(fig, width="stretch", key=f"{key_prefix}_chart")
+        if was_sampled:
+            st.caption("Sampled 10,000 rows for responsive map rendering.")
         return
 
     cat_cols = get_columns_by_kind(data, "categorical")

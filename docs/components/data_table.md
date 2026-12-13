@@ -27,3 +27,5 @@ sau.data_table(df, page_size=50, progress_columns=["revenue"], enable_row_detail
 | `export_format` | `ExportFormat` | `'csv'` | Export file format. |
 | `max_rows` | `int` | `50000` | Larger inputs are sampled deterministically (search and export use the sample). |
 | `key_prefix` | `str` | `'sau_table'` | Prefix for widget/chart keys. Use a different value for each instance on the same page. |
+| `color_columns` | `list[str] \| None` | `None` | Numeric columns shaded with conditional background tint. |
+| `sparkline_columns` | `list[str] \| None` | `None` | Columns containing numeric lists rendered as inline area sparklines. |
