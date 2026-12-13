@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-13
+
+### Added
+- `sau.diagram` component supporting metrics and interactive widgets inside diagram nodes.
+- Live documentation app and component documentation.
+
+### Changed
+- Rewrote architecture guide to match the current codebase.
+
+### Fixed
+- Passed unique `key` arguments to `st.plotly_chart` across chart components.
+- Replaced deprecated `width` arguments in UI components.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added
