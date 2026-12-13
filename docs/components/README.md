@@ -32,6 +32,7 @@ One page per UI component. Analytics functions and themes are listed in the [cat
 
 ## Visualization
 
+- [`diagram`](diagram.md): Interactive node-link diagram whose nodes can hold metrics and widgets.
 - [`distribution_explorer`](distribution_explorer.md): Histogram, box or violin plot of one numeric column.
 - [`time_series_explorer`](time_series_explorer.md): Sum per date with a rolling average.
 - [`scatter_explorer`](scatter_explorer.md): Scatter plot with axis and color selectors. Returns the Plotly selection event.

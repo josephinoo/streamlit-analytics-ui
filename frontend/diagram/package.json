@@ -1,0 +1,17 @@
+{
+  "name": "sau-diagram",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/index.jsx --outfile ../../src/streamlit_analytics_ui/components/diagrams/frontend/diagram.js --format esm --minify --target browser --define process.env.NODE_ENV='\"production\"' && cat node_modules/@xyflow/react/dist/style.css src/node.css > ../../src/streamlit_analytics_ui/components/diagrams/frontend/diagram.css",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@xyflow/react": "12",
+    "react": "19",
+    "react-dom": "19"
+  },
+  "devDependencies": {
+    "happy-dom": "20"
+  }
+}

@@ -52,6 +52,7 @@ Standard import: `import streamlit_analytics_ui as sau`
 | `sau.hypothesis_tester(data, ...)` | Two-group Welch's t-test / Mann-Whitney U comparison with 95% CI and box plot. | `value_col`, `group_col` |
 | `sau.distribution_explorer(data, ...)` | Histogram, Box, or Violin plot with automatic 10K-row sampling. | `column: str \| None`, `max_points=10_000` |
 | `sau.time_series_explorer(data, ...)` | Aggregated time-series line chart with rolling average and optional residual decomposition. | `date_column`, `value_column`, `show_decomposition=False` |
+| `sau.diagram(data, ...)` | Interactive node-link diagram from an edge DataFrame. Nodes can hold metrics and widgets; returns a `DiagramResult`. | `source`, `target`, `label`, `direction` |
 | `sau.scatter_explorer(data, ...)` | Interactive scatter plot with automatic sampling and point selection. | `x`, `y`, `color`, `max_points=10_000` |
 | `sau.categorical_explorer(data, ...)` | Bar, Treemap, or Sunburst breakdown for categorical + numeric columns. | `category`, `value` |
 
