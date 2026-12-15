@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.1] - 2026-12-15
+
+### Changed
+- README: dashboard screenshot, live demo links, corrected component names.
+- Project URLs added to the PyPI metadata.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

@@ -90,7 +90,7 @@ from streamlit_analytics_ui.themes.presets import (
     render_theme_toml,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "__version__",
